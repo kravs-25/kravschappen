@@ -1,0 +1,18 @@
+/* =====================================================================
+   Kage Syztem · thema Kravschappen · voor basis 1.0
+   Kleur betekent: de winkel. Een winkel bewaart de tokennaam ('winkel-3')
+   in de Sheet, niet de kleur. Kleur staat alleen in de keuzepil, de chip
+   achter een product (in "Alles") en het kleurrondje bij Winkels.
+   De kleuren zijn precies die van Kravschappen voor 1.0.
+   ===================================================================== */
+[data-thema="kravschappen"]{
+  --winkel-1:var(--terracotta);
+  --winkel-2:var(--olijf);
+  --winkel-3:var(--lavendel);
+  --winkel-4:var(--zeegroen);
+  --winkel-5:var(--roze);
+  --winkel-6:var(--leisteen);
+  --winkel-7:var(--mosterd);
+  --winkel-8:var(--wijnrood);
+  --merk:var(--bruin);  /* app-icoon: tasje in --op-kleur op bruin; ook theme_color */
+}

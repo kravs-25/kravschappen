@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="nl" data-thema="kravschappen" class="app-schil">
 <head>
 <base target="_top">
 <meta charset="utf-8">
@@ -16,506 +16,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
-<style>
-:root{
-  /* ---------- Kleur (alleen donker: bruin en beige) ---------- */
-  --bg:#1E1611; --surface:#2A201A; --ink:#F3EADF; --muted:#B3A08E; --line:#3A2E25; --scheiding:color-mix(in srgb,var(--line) 55%,var(--surface)); /* zachte lijn tussen rijen */
-  --merk:#5B3B26; --actief:#6B4A33; --op-kleur:#FBF6EE; --op-kleur-zacht:rgba(251,246,238,.2);
-  --primary:#E8D6C2; --primary-ink:#2A1D14; --primary-soft:#3A2C22;
-  --accent:#C2594A; --done:#7E6C5E;
-  /* ontkoppelen (iets van een lijst, dag of recept halen); zelfde rood als verwijderen, ander icoon */
-  --ontkoppel:var(--accent);
-  /* veegknoppen: bruin in twee tinten, zodat knoppen naast elkaar te onderscheiden zijn */
-  --veeg-open:var(--merk); --wijzig:#8C6E55; --veeg-favoriet:var(--merk); --veeg-kies:var(--merk);
-  /* winkelkleuren; een winkel bewaart de naam van het token ('winkel-1'), niet de kleur */
-  --winkel-1:#B06A48; --winkel-2:#8A8550; --winkel-3:#8B78B8; --winkel-4:#5A9585; --winkel-5:#B56A82; --winkel-6:#7D8A97; --winkel-7:#A8873F;
-  --winkel-8:#9A4A5A; /* wijnrood: bewust donkerder en paarser dan --accent (verwijderen) */
-  /* chips: tekst = --c gemengd met --chip-meng; vlak = --c met --chip-vlak dekking */
-  --chip-meng:var(--op-kleur); --chip-tint:55%; --chip-vlak:28%;
-  /* transparant: waas achter vensters en schaduwen */
-  --overlay:rgba(0,0,0,.45); --schaduw:rgba(0,0,0,.45); --schaduw-klein:rgba(0,0,0,.3);
-  /* half transparant, zonder blur, glans, rand of schaduw: winkeltabs, weekbalk, ronde knoppen */
-  --tint:rgba(243,234,223,.07);
-  /* menu rechtsboven: lichte pil, volle cirkel voor de huidige tab */
-  --menu-vlak:var(--primary-soft); --tab-actief:var(--ink); --tab-icoon:var(--muted); --tab-icoon-actief:var(--bg);
-
-  /* ---------- Tekst ---------- */
-  --font:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
-  --fs-xs:12px; --fs-s:14px; --fs-m:15px; --fs-basis:17px; --fs-l:18px; --fs-xl:24px; --fs-titel:34px;
-  --gewicht-naam:500; --gewicht-vet:700; --gewicht-zwaar:800;
-  --spatie-titel:-0.02em; --spatie-kop:-0.01em; --spatie-label:.04em; /* letterafstand: titel, vensterkop, label */
-
-  /* ---------- Vorm ---------- */
-  --r-s:10px; --r-m:14px; --r-l:18px; --r-xl:24px; --r-rond:999px; --r-blok:var(--r-xl); /* hoeken van blokken met rijen */
-  --schaduw-lijst:0 14px 34px var(--schaduw); --schaduw-sleep:0 12px 30px var(--schaduw);
-  --schaduw-knop:0 2px 4px var(--schaduw-klein);
-  --waas-m:10px;
-
-  /* ---------- Maten ---------- */
-  /* ---------- Ruimte ---------- */
-  --ruimte-0:2px;  /* alleen voor fijnafstelling */
-  --ruimte-1:4px; --ruimte-2:8px; --ruimte-3:12px; --ruimte-4:16px; --ruimte-5:20px; --ruimte-6:28px;
-
-  /* ---------- Maten ---------- */
-  --breedte:560px; --breedte-bevestig:440px; --breedte-code:360px; --rand:var(--ruimte-4);
-  --h-s:44px;       /* kleine knop, pil, ronde knop */
-  --tik:48px;       /* knoppen, velden, tabs */
-  --h-m:54px;       /* rij in een venster of keuzelijst */
-  --rij:58px;       /* gewone rij */
-  --h-tekstvak:110px;
-  --rondje:28px;    /* rondje vooraan een rij */
-  --vinkje:24px;    /* het vinkje binnen dat rondje */
-  --ico:32px;       /* icoon in een menurij */
-  --icoonknop:36px; /* knop binnen een veld */
-  --icoon-s:16px; --icoon-m:22px; --icoon-l:28px;
-  /* lijnen: randen, scheidingen, focusrand */
-  --lijn:1px; --lijn-dik:2px;
-  /* tekeningen in CSS (vormen, geen afstanden): vinkje, pijltjes, keuzepijl, schakelaar */
-  --vink-b:10px; --vink-h:6px; --vink-dik:2.5px;
-  --pijl:9px; --pijl-l:10px;
-  --keuzepijl:5px; --keuzepijl-rand:15px;
-  --schakel-b:51px; --schakel-h:31px; --schakel-knop:27px;
-  /* vaste breedtes van onderdelen */
-  --aantal-breedte:104px;   /* aantal-veld in de bewerkmodus van een recept */
-  --keuzelijst-marge:290px; /* ruimte boven en onder de keuzelijst bij een recept */
-  --veegknop:72px;
-  /* actieknop onderin het midden (+, Nieuw, potlood, vinkje) */
-  --actie-hoogte:var(--menu-knop); --actie-afstand:var(--ruimte-3); /* even groot als de menuknop */
-  --toevoeg-hoogte:var(--h-m); /* de + bij Boodschappen is een maat groter dan de andere actieknoppen */
-  /* ruimte onder de inhoud, zodat niets achter de actieknop verdwijnt */
-  --actie-ruimte:calc(var(--actie-afstand) + var(--actie-hoogte) + var(--ruimte-6));
-  /* menu rechtsboven: plek voor de puntjes links van de cirkel, en het aantal tabs */
-  --menu-knop:var(--tik); --menu-puntjes:var(--ruimte-6); --tab-aantal:4;
-  /* buitenmaat van de dichte menupil: cirkel plus puntjes, met --ruimte-1 rondom */
-  --menu-breedte:calc(var(--menu-knop) + var(--menu-puntjes) + var(--ruimte-1) * 2); --menu-hoogte:calc(var(--menu-knop) + var(--ruimte-1) * 2);
-
-  /* ---------- Beweging ---------- */
-  --duur-snel:.15s; --duur:.2s; --duur-traag:.25s; --duur-lus:1.2s; /* lus: herhalende animatie (skelet) */
-  --veer:cubic-bezier(.2,.9,.3,1); --veer-tab:cubic-bezier(.3,1.4,.5,1);
-
-  /* ---------- Lagen ---------- */
-  --z-binnen:1; --z-kop:5; --z-keuzelijst:7; --z-tabs:8; --z-actie:9; --z-label:10; --z-venster:20; --z-boven:30; --z-bevestig:40; --z-code:50;
-
-  color-scheme:dark;
-}
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:var(--bg)}
-/* De pagina zelf scrolt nooit; alleen #scroller scrolt. Zo staat de actieknop altijd onderaan
-   en blijft hij altijd aanklikbaar, ook bij weinig inhoud of na doorscrollen op iOS. */
-html,body{overflow:hidden;overscroll-behavior:none}
-/* iOS rekent bij web-apps op het beginscherm soms de statusbalk niet mee in de schermhoogte,
-   waardoor alles wat onderaan vastzit iets hoger komt te staan. Daarom is de pagina altijd
-   schermhoog plus de statusbalk; omdat hij niet scrolt, heeft dat verder geen gevolgen. */
-html{height:calc(100% + env(safe-area-inset-top,0px))}
-#scroller{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-gutter:stable;padding-bottom:calc(var(--actie-ruimte) + env(safe-area-inset-bottom,0px))}
-body.toetsenbord #scroller{padding-bottom:calc(var(--kb,0px) + var(--ruimte-5))}
-body{
-  height:100%;margin:0;background:var(--bg);color:var(--ink);
-  font-family:var(--font);
-  font-size:var(--fs-basis);line-height:1.4;
-  -webkit-tap-highlight-color:transparent;
-}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
-button:disabled{opacity:.35;cursor:default}
-input,select,textarea{font:inherit;color:var(--ink)}
-:focus-visible{outline:var(--lijn-dik) solid var(--primary);outline-offset:var(--lijn-dik)}
-a{color:var(--primary)}
-.wrap{max-width:var(--breedte);margin:0 auto;padding:0 var(--rand)}
-/* Ruimte boven de kop: de veilige zone plus --ruimte-5, zodat de menuknop vrij staat van de vervaagde statusbalk van Safari (web-app op het beginscherm) */
-header.top{position:sticky;top:0;z-index:var(--z-kop);background:var(--bg);padding:calc(var(--ruimte-5) + env(safe-area-inset-top,0px)) 0 var(--ruimte-2)}
-body.preview header.top{padding-top:calc(var(--ruimte-6) + var(--ruimte-1) + env(safe-area-inset-top,0px))}
-body.preview .tabs{top:calc(var(--ruimte-6) + var(--ruimte-1) + env(safe-area-inset-top,0px))}
-#preview-pill{position:fixed;top:calc(var(--ruimte-1) + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:var(--z-label);background:var(--accent);color:var(--op-kleur);font-size:var(--fs-xs);font-weight:var(--gewicht-zwaar);letter-spacing:var(--spatie-label);border-radius:var(--r-rond);padding:var(--ruimte-1) var(--ruimte-3);text-align:center;white-space:nowrap;width:max-content}
-/* De titelregel houdt rechts plek vrij voor het menu, dat vast staat (zie .tabs) */
-.toprow{display:flex;align-items:center;gap:var(--ruimte-3);min-height:var(--menu-hoogte);padding-right:calc(var(--menu-breedte) + var(--ruimte-3))}
-.toprow > div:first-child{flex:1;min-width:0}
-#title{overflow-wrap:normal}
-/* Acties van de pagina (+, Nieuw, potlood, vinkje): volle crème knop onderin het midden */
-#topextra{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--actie-afstand) + env(safe-area-inset-bottom,0px));z-index:var(--z-actie)}
-#topextra:empty{display:none}
-#topextra > *{background:var(--primary);color:var(--primary-ink)}
-#topextra .round{width:var(--actie-hoogte);height:var(--actie-hoogte)}
-#topextra .btn{min-height:var(--actie-hoogte);border-radius:var(--r-rond);padding:0 var(--ruimte-4)}
-header.top h1{margin:0;font-size:var(--fs-titel);font-weight:var(--gewicht-zwaar);letter-spacing:var(--spatie-titel);line-height:1.05}
-#headerextra:empty{display:none}
-#headerextra .stores{margin-top:var(--ruimte-3)}
-#topextra .toevoeg-knop{width:var(--toevoeg-hoogte);height:var(--toevoeg-hoogte)}
-.toevoeg-knop svg{width:var(--icoon-l);height:var(--icoon-l)}
-/* Staat de grotere + onderin, dan schuift de melding mee omhoog */
-body:has(#topextra .toevoeg-knop) .toast{bottom:calc(var(--actie-afstand) + var(--toevoeg-hoogte) + var(--ruimte-3) + env(safe-area-inset-bottom,0px))}
-.bewerk-knop svg{width:var(--icoon-m);height:var(--icoon-m)}
-#lijst{padding-top:0}
-#headerextra .kopzoek{margin:var(--ruimte-3) 0 0;min-height:var(--tik)}
-/* Zoekbalk met een knop ernaast (Nieuw bij Recepten): de gewone rij veld + knop (.add) */
-#headerextra .add{margin-bottom:0}
-#headerextra .add .kopzoek{margin:0}
-.titel-invoer{display:block;width:calc(100% + var(--ruimte-3) + var(--lijn));margin-left:calc((var(--ruimte-3) + var(--lijn)) * -1);font:inherit;color:inherit;letter-spacing:inherit;line-height:1.1;background:var(--surface);border:var(--lijn) solid var(--line);border-radius:var(--r-m);padding:var(--ruimte-1) var(--ruimte-3);min-height:var(--tik);resize:none;overflow:hidden;font-weight:var(--gewicht-zwaar)}
-.titel-invoer:focus{outline:var(--lijn-dik) solid var(--primary);outline-offset:0}
-/* Receptpagina: rondje met de emoji (of de beginletter) links naast de titel.
-   Alleen in de bewerkmodus is het rondje een veld waarin je elke emoji kunt kiezen. */
-#title.met-lead{display:flex;align-items:center;gap:var(--ruimte-4)}
-#title.met-lead .titel-tekst{min-width:0}
-#title.met-lead .titel-invoer{flex:1;width:auto}
-.titel-lead{flex:none;width:var(--tik);height:var(--tik);border-radius:var(--r-rond);display:grid;place-items:center;padding:0;border:0;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);font:inherit;font-size:var(--fs-xl);font-weight:var(--gewicht-zwaar);letter-spacing:0;line-height:1;text-align:center}
-input.titel-lead{border:var(--lijn) solid var(--line);caret-color:transparent}
-input.titel-lead::placeholder{color:var(--primary);opacity:1}
-input.titel-lead:focus{outline:var(--lijn-dik) solid var(--primary);outline-offset:0}
-.kaal-select{display:block;width:100%;border:0;background:transparent;font:inherit;font-size:var(--fs-basis);color:var(--ink);padding:var(--ruimte-3) calc(var(--ruimte-6) + var(--ruimte-3)) var(--ruimte-3) var(--ruimte-4);min-height:var(--h-m);-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - var(--keuzepijl-rand) - var(--lijn-dik) - var(--keuzepijl)) 54%,calc(100% - var(--keuzepijl-rand) - var(--lijn-dik)) 54%;background-size:var(--keuzepijl) var(--keuzepijl);background-repeat:no-repeat}
-.check.staprij,.check.stapweergave{grid-template-columns:var(--rondje) 1fr var(--rondje);align-items:start;min-height:var(--h-m)}
-.check.staprij{grid-template-columns:var(--rondje) 1fr var(--rondje) calc(var(--tik) - var(--ruimte-1) * 2);padding-right:var(--ruimte-2)}
-.staprij .greep{margin:calc((var(--rondje) - var(--tik)) / 2) calc(var(--ruimte-1) * -1)}
-.check.stapweergave{grid-template-columns:var(--rondje) 1fr}
-.staprij .pos,.stapweergave .pos{margin-top:var(--ruimte-0)}
-.staptekst{font-size:var(--fs-basis);line-height:1.45;padding-top:var(--ruimte-0);overflow-wrap:anywhere}
-.stap-invoer{display:block;width:100%;border:0;background:transparent;font:inherit;font-size:var(--fs-basis);line-height:1.45;color:var(--ink);resize:none;overflow:hidden;padding:var(--ruimte-0) 0;margin:0;outline:none}
-.stap-invoer::placeholder{color:var(--muted)}
-.staprij:focus-within{background:color-mix(in srgb,var(--primary) 6%,transparent)}
-.rb-stap-plus{display:block;width:100%;text-align:left;border-top:var(--lijn) solid var(--scheiding)}
-.rb-stap-plus .pmeta{font-size:var(--fs-basis);margin:0}
-.check.bewerkrij{grid-template-columns:var(--rondje) 1fr var(--aantal-breedte);min-height:var(--h-m)}
-.minrond{width:var(--rondje);height:var(--rondje);border-radius:var(--r-rond);background:var(--ontkoppel);color:var(--op-kleur);display:grid;place-items:center}
-.minrond svg{width:var(--icoon-s);height:var(--icoon-s)}
-.aantal-invoer{width:100%;min-width:0;border:var(--lijn) solid var(--line);background:var(--bg);border-radius:var(--r-s);padding:var(--ruimte-2) var(--ruimte-2);font:inherit;font-size:var(--fs-basis);text-align:right;color:var(--ink)}
-.rb-toevoeg .bewerkrij{grid-template-columns:var(--rondje) 1fr}
-.rb-toevoeg input{width:100%;border:0;background:transparent;font:inherit;font-size:var(--fs-basis);color:var(--ink);padding:var(--ruimte-2) 0;outline:none}
-.rb-toevoeg input::placeholder{color:var(--muted)}
-.rb-wrap{position:relative}
-.kaal-select:focus{outline:var(--lijn-dik) solid var(--primary);outline-offset:calc(var(--lijn-dik) * -1);border-radius:var(--r-blok)}
-.check.detailrij{grid-template-columns:1fr auto auto;min-height:var(--h-m)}
-.rz-rij{width:100%;text-align:left}
-.rz-rij .chevr{justify-self:end;margin-right:var(--ruimte-1)}
-.pick[hidden],.koppel-groep[hidden]{display:none}
-#koppel-rij{margin:0 0 var(--ruimte-1)}
-#koppel h3.cat:first-child{margin-top:var(--ruimte-3)}
-header.top p{margin:var(--ruimte-1) 0 0;color:var(--muted);font-size:var(--fs-m)}
-/* Algemene velden en knoppen */
-.field{display:block;width:100%;min-width:0;background:var(--surface);border:var(--lijn) solid var(--line);border-radius:var(--r-m);padding:var(--ruimte-3) var(--ruimte-3);min-height:var(--tik);-webkit-appearance:none;appearance:none}
-.field::placeholder{color:var(--muted)}
-/* Zoekvelden in menustijl: een ronde pil in de menukleur, zonder rand */
-input[type=search].field{border:0;border-radius:var(--r-rond);background:var(--menu-vlak);padding:0 var(--ruimte-4)}
-select.field{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - var(--keuzepijl-rand) - var(--keuzepijl)) 54%,calc(100% - var(--keuzepijl-rand)) 54%;background-size:var(--keuzepijl) var(--keuzepijl);background-repeat:no-repeat;padding-right:calc(var(--ruimte-6) + var(--ruimte-2))}
-textarea.field{resize:vertical;min-height:var(--h-tekstvak)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--ruimte-1);background:var(--primary);color:var(--primary-ink);border-radius:var(--r-rond);padding:0 var(--ruimte-4);font-weight:var(--gewicht-vet);min-height:var(--tik);white-space:nowrap;text-align:center}
-.btn.soft{background:var(--primary-soft);color:var(--ink)}
-.btn.danger{background:transparent;color:var(--accent);border:var(--lijn-dik) solid var(--accent)}
-.btn.wide{width:100%}
-.add{display:flex;gap:var(--ruimte-2);margin:var(--ruimte-3) 0 var(--ruimte-1)}
-.add .field{flex:1}
-#add-form{position:relative}
-/* Zoeken bij Boodschappen: een venster zoals de andere (vervaagde pagina, kaart van onderen), altijd even hoog.
-   Bovenin de zoekbalk; de keuzelijst eronder scrolt binnen zichzelf. Het zoekveld krijgt geen focus, dus eerst scrollen. */
-.sheet.zoeken{display:flex;flex-direction:column;height:min(90vh,calc(100% - var(--ruimte-5)));overflow:hidden}
-.sheet.zoeken #sheet-inhoud{flex:1;min-height:0;display:flex;flex-direction:column}
-.sheet.zoeken #add-form{margin:0}
-#ac{position:static;flex:0 1 auto;min-height:0;max-height:none;margin-top:var(--ruimte-3);box-shadow:none}
-.ac-lijst{position:absolute;left:0;right:0;top:calc(100% + var(--ruimte-1));z-index:var(--z-keuzelijst);max-height:calc(100vh - var(--keuzelijst-marge) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--surface);border:0;border-radius:var(--r-blok);touch-action:pan-y;box-shadow:var(--schaduw-lijst)}
-.ac-item{display:grid;grid-template-columns:auto 1fr auto;gap:var(--ruimte-3);align-items:center;width:100%;padding:0 var(--ruimte-3) 0 0;min-height:var(--h-m);border-top:var(--lijn) solid var(--scheiding)}
-.ac-item:first-child{border-top:0}
-.wis-knop{display:flex;align-items:center;justify-content:center;gap:var(--ruimte-2);width:100%;margin-top:var(--ruimte-2);min-height:var(--h-m);border-radius:var(--r-rond);background:var(--surface);border:0;color:var(--ontkoppel);font-weight:var(--gewicht-vet);text-align:center}
-.wis-knop svg{width:var(--icoon-m);height:var(--icoon-m)}
-.wis-knop:active{background:color-mix(in srgb,var(--ontkoppel) 10%,var(--surface))}
-.ac-kop{position:sticky;top:0;z-index:var(--z-binnen);display:flex;justify-content:space-between;padding:var(--ruimte-3) var(--ruimte-4) var(--ruimte-1);background:var(--surface);font-size:var(--fs-m);font-weight:var(--gewicht-vet);color:var(--muted);border-top:var(--lijn) solid var(--scheiding)}
-.ac-kop:first-child{border-top:0}
-.ac-kop + .ac-item{border-top:0}
-#ac .swipe{margin:0}
-#ac .swipe > .ac-item{border-top:0;background:var(--surface)}
-#ac .swipe + .swipe{border-top:var(--lijn) solid var(--scheiding)}
-#ac .swipe-weg{border-radius:0}
-.ac-plus{align-self:stretch;display:grid;place-items:center;padding:0 0 0 var(--ruimte-3)}
-.ac-naam{align-self:stretch;display:flex;align-items:center;min-width:0;padding:var(--ruimte-3) 0}
-.ac-naam:active{opacity:.6}
-.ac-item > .chip,.ac-item > .status{justify-self:end}
-/* Rest van de pagina vervaagt zolang de keuzelijst open is */
-#stores,#lijst{transition:filter var(--duur),opacity var(--duur)}
-.ac-item .pname b{font-weight:var(--gewicht-zwaar)}
-.ac-item .status{font-size:var(--fs-s);color:var(--muted);white-space:nowrap}
-.ac-nieuw{color:var(--primary);font-weight:var(--gewicht-vet)}
-.empty{background:var(--surface);border:var(--lijn) dashed var(--line);border-radius:var(--r-blok);padding:var(--ruimte-5) var(--ruimte-4);color:var(--muted);margin-top:var(--ruimte-4)}
-.empty strong{display:block;color:var(--ink);font-size:var(--fs-l);margin-bottom:var(--ruimte-1)}
-.empty .btn{margin-top:var(--ruimte-3)}
-/* Vinkje */
-.tick{width:var(--vinkje);height:var(--vinkje);border-radius:var(--r-rond);border:var(--lijn-dik) solid var(--line);display:grid;place-items:center;transition:background var(--duur-snel),border-color var(--duur-snel),transform var(--duur-snel);flex:0 0 var(--vinkje)}
-.on .tick{background:var(--primary);border-color:var(--primary)}
-.on .tick::after,.item.done .tick::after{content:"";width:var(--vink-b);height:var(--vink-h);border-left:var(--vink-dik) solid var(--primary-ink);border-bottom:var(--vink-dik) solid var(--primary-ink);transform:translateY(-1px) rotate(-45deg)}
-/* Op-de-lijst-knop: plus wordt een tasje, zodat het niet lijkt op afvinken */
-.addbtn{width:var(--rondje);height:var(--rondje);border-radius:var(--r-rond);border:var(--lijn-dik) solid color-mix(in srgb,var(--muted) 55%,transparent);display:grid;place-items:center;color:var(--muted);transition:background-color var(--duur-snel),border-color var(--duur-snel),color var(--duur-snel),transform var(--duur-snel)}
-.addbtn svg{grid-area:1/1;width:var(--icoon-s);height:var(--icoon-s)}
-.addbtn .bag{display:none}
-.on .addbtn{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
-.on .addbtn .plus{display:none}
-.on .addbtn .bag{display:block}
-/* Staat op de lijst voor een ander recept: omlijnd tasje */
-.elders .addbtn{border-color:var(--primary);color:var(--primary);background:transparent}
-.elders .addbtn .plus{display:none}
-.elders .addbtn .bag{display:block}
-.samen-uitleg{margin:0 var(--ruimte-1) var(--ruimte-4);color:var(--muted);font-size:var(--fs-basis)}
-.samen-uitleg b{color:var(--ink)}
-.samen-knoppen{display:grid;gap:var(--ruimte-2)}
-.samen-knoppen .btn{white-space:normal;text-align:center;padding:var(--ruimte-3) var(--ruimte-4)}
-h3.dagkop{align-items:center}
-h3.dagkop.leeg{opacity:.75}
-.round{width:var(--h-s);height:var(--h-s);border-radius:var(--r-rond);background:var(--tint);display:grid;place-items:center}
-.recipe{background:var(--surface);border:0;border-radius:var(--r-blok);margin-bottom:var(--ruimte-2);overflow:hidden}
-/* Vegen in het weekmenu */
-.swipe{position:relative;margin-bottom:var(--ruimte-2);touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.swipe .swipe-kaart{position:relative;margin:0;transition:transform var(--duur-traag) var(--veer)}
-.swipe{--bw:calc(var(--n,1) * var(--veegknop))}   /* --n = aantal veegknoppen */
-.swipe.open .swipe-kaart{transform:translateX(calc(var(--bw) * -1))}
-.swipe-acties{position:absolute;inset:0;display:flex;justify-content:flex-end;visibility:hidden}
-.swipe.open .swipe-acties,.swipe.bezig .swipe-acties{visibility:visible}
-/* Veegknoppen tonen alleen een icoon; de tekst (font-size 0) is er alleen voor de schermlezer */
-.swipe-weg,.swipe-wk{width:var(--veegknop);height:100%;color:var(--op-kleur);font-size:0;font-weight:var(--gewicht-vet);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.swipe-weg{border-radius:var(--r-blok);background:var(--accent)}
-.swipe-wk{background:var(--c)}
-.swipe-weg svg,.swipe-wk svg{width:var(--icoon-l);height:var(--icoon-l)}
-.items .swipe{margin:0}
-.items .swipe + .swipe{border-top:var(--lijn) solid var(--scheiding)}
-.items .swipe-weg{border-radius:0}
-.items .item{background:var(--surface)}
-.swipe > .item{border-top:0}
-/* Kiesmodus (Boodschappen, via de kies-knop onder het vegen): geen rondje; een gekozen rij wordt crème met een vinkje rechts */
-.kies-rij{display:block;width:100%;text-align:left;transition:background var(--duur-snel),color var(--duur-snel)}
-.kies-rij .check{grid-template-columns:1fr auto;padding-left:var(--ruimte-4)}
-.kies-rij .check.metchip{grid-template-columns:1fr auto auto}
-.kies-rij .kies-vink{display:grid;place-items:center;width:var(--vinkje);height:var(--vinkje);opacity:0;transform:scale(.6);transition:opacity var(--duur-snel),transform var(--duur) var(--veer-tab)}
-.kies-rij .kies-vink svg{width:var(--icoon-m);height:var(--icoon-m)}
-.items .kies-rij.gekozen{background:var(--primary);color:var(--primary-ink)}
-.kies-rij.gekozen .pmeta{color:color-mix(in srgb,var(--primary-ink) 65%,var(--primary))}
-.kies-rij.gekozen .chip{--chip-meng:var(--primary-ink)}
-.kies-rij.gekozen .kies-vink{opacity:1;transform:none}
-.items .kies-rij.gekozen + .kies-rij.gekozen{border-top-color:color-mix(in srgb,var(--primary-ink) 12%,var(--primary))}
-#topextra .kies-acties{display:flex;gap:var(--ruimte-2);background:none}
-#topextra .kies-acties .btn.soft{background:var(--primary-soft);color:var(--ink)}
-/* Recepten van één dag samen in één blok, net als de boodschappenlijst */
-.dag-groep{background:var(--surface);border:0;border-radius:var(--r-blok);overflow:hidden;margin-bottom:0}
-.dag-groep .swipe{margin:0}
-.dag-groep .swipe + .swipe{border-top:var(--lijn) solid var(--scheiding)}
-.dag-groep .recipe{border:0;border-radius:0;margin:0}
-.dag-groep .swipe-weg{border-radius:0}
-.recipe-head{display:grid;grid-template-columns:var(--rondje) 1fr auto;align-items:center;gap:var(--ruimte-3);width:100%;padding:var(--ruimte-3) var(--ruimte-4) var(--ruimte-3) var(--ruimte-3);min-height:var(--rij)}
-/* Weekbalk in menustijl: één compacte pil, pijltjes als ronde segmenten, de periode in het midden; de huidige week is gevuld */
-.weekbalk{display:flex;width:fit-content;max-width:100%;gap:0;margin-top:var(--ruimte-3);padding:var(--ruimte-1);border-radius:var(--r-rond);background:var(--menu-vlak)}
-.weekbalk .storetab{flex:none;min-height:var(--icoonknop);border:0;border-radius:var(--r-rond);background:transparent;color:var(--muted)}
-.weekbalk .weekpijl{width:var(--icoonknop);padding:0}
-.weekpijl svg{width:var(--icoon-m);height:var(--icoon-m)}
-.weekbalk .weeklabel{padding:0 var(--ruimte-4);color:var(--ink)}
-.weekbalk .weeklabel.active{background:var(--actief);color:var(--op-kleur)}
-/* Vandaag: kop in de gewone tekstkleur met direct achter de datum een volle crème chip "Vandaag" */
-.dagkop.vandaag{color:var(--ink)}
-.dagkop.vandaag > span{display:inline-flex;align-items:center;gap:var(--ruimte-2)}
-.chip.vandaag-chip,.chip.dag-chip{background:var(--primary);color:var(--primary-ink)}
-/* Recepten: achter de naam een crème chip per dag waarop het recept vanaf vandaag gepland staat ("di 10") */
-.naam-met-chips{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ruimte-1) var(--ruimte-2);min-width:0}
-.dag-plus-rij{display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tik);padding:var(--ruimte-2) var(--ruimte-3);text-align:center}
-.dag-plus-rij .addbtn{width:var(--rondje);height:var(--rondje)}
-.dag-plus-rij .pmeta{margin:0;font-size:var(--fs-basis)}
-.dag-groep .swipe + .dag-plus-rij{border-top:var(--lijn) solid var(--scheiding)}
-.dag-plus-rij:active{background:var(--primary-soft)}
-.recipe .ings{padding:0;margin:0;border-top:var(--lijn) solid var(--scheiding);background:color-mix(in srgb,var(--bg) 55%,var(--surface))}
-.ings li + li .ing,.ings li + li.leeg-ing{border-top:var(--lijn) solid var(--scheiding)}
-.chev{width:var(--pijl-l);height:var(--pijl-l);border-right:var(--lijn-dik) solid var(--muted);border-bottom:var(--lijn-dik) solid var(--muted);transform:rotate(45deg);margin:calc(var(--ruimte-1) * -1) var(--ruimte-1) 0 0;transition:transform var(--duur-snel)}
-[aria-expanded=true] .chev{transform:rotate(-135deg);margin-top:var(--ruimte-1)}
-.ings{list-style:none;margin:0;padding:0 var(--ruimte-2) var(--ruimte-2)}
-.ing{display:grid;grid-template-columns:var(--rondje) 1fr auto auto;align-items:center;gap:var(--ruimte-3);width:100%;padding:var(--ruimte-3) var(--ruimte-4) var(--ruimte-3) var(--ruimte-3);border-radius:0;min-height:var(--h-m)}
-.ing:active{background:none}
-.ingknop{width:var(--tik);height:var(--tik);margin:calc((var(--rondje) - var(--tik)) / 2);display:grid;place-items:center;border-radius:var(--r-rond)}
-.ingknop:active .addbtn{transform:scale(.88)}
-.iamt{color:var(--muted);font-size:var(--fs-m);white-space:nowrap}
-.uitleg{color:var(--muted);font-size:var(--fs-m);margin:0 var(--ruimte-4) var(--ruimte-3);white-space:pre-wrap;overflow-wrap:anywhere}
-/* Boodschappen */
-.stores{display:flex;width:fit-content;max-width:100%;gap:0;margin-top:var(--ruimte-1);padding:var(--ruimte-1);overflow-x:auto;scrollbar-width:none;border-radius:var(--r-rond);background:var(--menu-vlak)}
-.stores::-webkit-scrollbar{display:none}
-.storetab{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:var(--ruimte-2);padding:var(--ruimte-2) var(--ruimte-3);border-radius:var(--r-m);border:var(--lijn-dik) solid transparent;background:var(--tint);font-weight:var(--gewicht-vet);min-height:var(--tik)}
-.storetab .n{font-variant-numeric:tabular-nums;font-size:var(--fs-s);background:var(--tint);border-radius:var(--r-rond);padding:var(--ruimte-0) var(--ruimte-2);color:var(--muted)}
-.storetab.active{border-color:var(--c);background:var(--c);color:var(--op-kleur)}
-.storetab.active .n{background:var(--op-kleur-zacht);color:var(--op-kleur)}
-/* Winkelkeuze in menustijl: één compacte pil met segmenten; de gekozen winkel is een volle pil in zijn eigen kleur */
-.stores .storetab{flex:none;min-height:var(--icoonknop);padding:0 var(--ruimte-3);gap:var(--ruimte-1);border:0;border-radius:var(--r-rond);background:transparent;color:var(--muted)}
-.stores .storetab .n{display:grid;place-items:center;min-width:var(--ruimte-5);height:var(--ruimte-5);padding:0 var(--ruimte-1);border-radius:var(--r-rond);background:var(--tint);color:inherit;font-size:var(--fs-xs);font-weight:var(--gewicht-naam)}
-.stores .storetab.active .n{background:var(--op-kleur-zacht);color:inherit}
-/* Teller: staat er iets op de lijst, dan een vol bolletje in de kleur van de winkel; bij 0 alleen een grijs cijfer zonder bolletje */
-.stores .storetab:not(.active) .n:not(.leeg){background:var(--c);color:var(--op-kleur)}
-.stores .storetab .n.leeg{background:transparent;color:var(--muted)}
-.stores .storetab.active .n.leeg{color:var(--op-kleur-zacht)}
-.stores .storetab.active{background:var(--c);color:var(--op-kleur)}
-h3.cat{font-size:var(--fs-m);font-weight:var(--gewicht-vet);color:var(--muted);margin:var(--ruimte-5) var(--ruimte-1) var(--ruimte-1);display:flex;justify-content:space-between}
-.items{background:var(--surface);border:0;border-radius:var(--r-blok);overflow:hidden}
-.item{display:grid;grid-template-columns:1fr;align-items:stretch;border-top:var(--lijn) solid var(--scheiding)}
-.item:first-child{border-top:0}
-.check{display:grid;grid-template-columns:var(--rondje) 1fr;gap:var(--ruimte-3);align-items:center;padding:var(--ruimte-3) var(--ruimte-3);min-height:var(--rij)}
-.vinkknop{width:var(--tik);height:var(--tik);margin:calc((var(--rondje) - var(--tik)) / 2);display:grid;place-items:center;border-radius:var(--r-rond)}
-.vinkknop:active .tick{transform:scale(.88)}
-/* Aantal aanpassen */
-.stepper{display:grid;grid-template-columns:var(--rij) 1fr var(--rij);gap:var(--ruimte-2);align-items:center;margin:0 0 var(--ruimte-3)}
-.step{height:var(--rij);border-radius:var(--r-rond);background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
-.step svg{width:var(--icoon-l);height:var(--icoon-l)}
-.step:active{transform:scale(.94)}
-.stepval{text-align:center;font-size:var(--fs-xl);font-weight:var(--gewicht-vet);min-height:var(--rij)}
-/* Snelkeuze in menustijl: één pil met segmenten, de gekozen waarde is gevuld */
-.snelkeuze{display:flex;width:fit-content;max-width:100%;gap:0;padding:var(--ruimte-1);overflow-x:auto;scrollbar-width:none;border-radius:var(--r-rond);background:var(--menu-vlak)}
-.sheet h3.cat{margin:var(--ruimte-1) var(--ruimte-1) var(--ruimte-2)}
-.sheet h3.cat ~ h3.cat{margin-top:var(--ruimte-5)}
-.item-winkels{margin:0}
-.sheet-wrap .sheet-bg{-webkit-backdrop-filter:blur(var(--waas-m));backdrop-filter:blur(var(--waas-m));background:var(--overlay)}
-.snelkeuze button{flex:none;padding:0 var(--ruimte-3);border-radius:var(--r-rond);background:transparent;border:0;color:var(--muted);font-weight:var(--gewicht-vet);min-height:var(--icoonknop)}
-.snelkeuze button.gekozen{background:var(--primary);color:var(--primary-ink)}
-/* Kleur van een winkel kiezen: dezelfde pil, met rondjes in de winkelkleuren; de gekozen kleur staat in een crème vulling */
-.kleurkeuze button{display:grid;place-items:center;padding:0 var(--ruimte-0)}
-.check.metchip{grid-template-columns:var(--rondje) 1fr auto}
-.chip{display:inline-flex;align-items:center;font-size:var(--fs-xs);font-weight:var(--gewicht-vet);line-height:1;color:color-mix(in srgb,var(--c) var(--chip-tint),var(--chip-meng));background:color-mix(in srgb,var(--c) var(--chip-vlak),transparent);border-radius:var(--r-rond);padding:var(--ruimte-1) var(--ruimte-2);white-space:nowrap}
-.check .tick{border-color:var(--muted)}
-.item.done .tick{background:var(--done);border-color:var(--done)}
-.item.done .tick::after{border-color:var(--surface)}
-.pname{font-weight:var(--gewicht-naam);font-size:var(--fs-l);line-height:1.2}
-.item.done .pname{text-decoration:line-through;color:var(--done)}
-.pmeta{display:block;font-size:var(--fs-s);color:var(--muted);margin-top:var(--ruimte-0)}
-.basket{margin-top:var(--ruimte-6)}
-/* Recepten en producten */
-/* Winkels */
-.note{color:var(--muted);font-size:var(--fs-m);margin:var(--ruimte-3) 0 var(--ruimte-2)}
-.order{list-style:none;margin:0;padding:0;background:var(--surface);border:0;border-radius:var(--r-blok);overflow:hidden}
-.order li{display:grid;grid-template-columns:calc(var(--rondje) + var(--ruimte-2)) 1fr var(--tik);align-items:center;gap:var(--ruimte-1);padding:var(--ruimte-1) var(--ruimte-2) var(--ruimte-1) var(--ruimte-3);border-top:var(--lijn) solid var(--scheiding);min-height:var(--h-m)}
-.order li:first-child{border-top:0}
-.check.greeprij{grid-template-columns:1fr var(--tik);padding:0 var(--ruimte-2) 0 0}
-.greeprij-hoofd{display:flex;align-items:center;gap:var(--ruimte-3);padding:var(--ruimte-3) var(--ruimte-3);min-height:var(--h-m);text-align:left;width:100%}
-.items .sleept{border-radius:var(--r-l)}
-.greep{display:grid;place-items:center;width:var(--tik);height:var(--tik);margin-right:calc(var(--ruimte-1) * -1);color:var(--muted);touch-action:none;cursor:grab}
-.greep svg{width:var(--icoon-m);height:var(--icoon-m)}
-.sleept{position:fixed;z-index:var(--z-boven);margin:0;background:var(--surface);border:var(--lijn) solid var(--line);border-radius:var(--r-l);box-shadow:var(--schaduw-sleep);transform:scale(1.02);pointer-events:none}
-.plek{background:var(--primary-soft);border-top:var(--lijn) solid var(--scheiding);min-height:var(--h-m)}
-.plek + *{border-top:0 !important}
-.pos{width:var(--rondje);height:var(--rondje);border-radius:var(--r-rond);display:grid;place-items:center;font-weight:var(--gewicht-zwaar);font-size:var(--fs-s);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);font-variant-numeric:tabular-nums}
-.lead{width:var(--rondje);height:var(--rondje);border-radius:var(--r-rond);display:grid;place-items:center;font-weight:var(--gewicht-zwaar);font-size:var(--fs-s);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.lead.vol{background:var(--c);color:var(--op-kleur)}
-.lead.emoji{font-size:var(--fs-basis);font-weight:normal}
-.chevr{width:var(--pijl);height:var(--pijl);border-right:var(--lijn-dik) solid var(--muted);border-top:var(--lijn-dik) solid var(--muted);transform:rotate(45deg);opacity:.6;margin-right:var(--ruimte-1)}
-/* Instellingen */
-.back{display:inline-flex;align-items:center;gap:var(--ruimte-0);color:var(--primary);font-weight:var(--gewicht-vet);font-size:var(--fs-basis);padding:var(--ruimte-1) 0 var(--ruimte-1);margin-left:calc(var(--ruimte-1) * -1)}
-.back svg{width:var(--icoon-m);height:var(--icoon-m)}
-.group{background:var(--surface);border:0;border-radius:var(--r-blok);overflow:hidden;margin-top:var(--ruimte-3)}
-.nav-row{display:grid;grid-template-columns:var(--ico) 1fr auto var(--ruimte-3);align-items:center;gap:var(--ruimte-3);width:100%;padding:0 var(--ruimte-4) 0 var(--ruimte-3);min-height:var(--rij);position:relative}
-.nav-row + .nav-row::before{content:"";position:absolute;top:0;left:calc(var(--ruimte-3) + var(--ico) + var(--ruimte-3));right:0;border-top:var(--lijn) solid var(--scheiding)}
-.nav-row:active{background:var(--primary-soft)}
-.ico{width:var(--ico);height:var(--ico);border-radius:var(--r-rond);display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
-.ico svg{width:var(--icoon-s);height:var(--icoon-s)}
-.nav-row .lbltxt{font-weight:var(--gewicht-naam);font-size:var(--fs-l)}
-.nav-row .chev2{width:var(--pijl);height:var(--pijl);border-right:var(--lijn-dik) solid var(--muted);border-top:var(--lijn-dik) solid var(--muted);transform:rotate(45deg);opacity:.7}
-.foot{color:var(--muted);font-size:var(--fs-s);margin:var(--ruimte-3) var(--ruimte-4) 0}
-/* Telling op het tasje in het menu */
-.badge{position:relative;display:inline-flex}
-.badge > span{position:absolute;top:calc(var(--ruimte-1) * -1);right:calc(var(--ruimte-2) * -1);background:var(--accent);color:var(--op-kleur);font-size:var(--fs-xs);font-weight:var(--gewicht-zwaar);border-radius:var(--r-rond);padding:var(--ruimte-0) var(--ruimte-1);font-variant-numeric:tabular-nums}
-/* Sheet */
-/* --kb is de hoogte van het toetsenbord (gemeten in pasToetsenbordAan), zodat vensters erboven blijven */
-.sheet-wrap{position:fixed;inset:0 0 var(--kb,0px) 0;z-index:var(--z-venster);display:flex;align-items:flex-end;justify-content:center}
-.sheet-wrap[hidden]{display:none}
-.sheet-bg{position:absolute;inset:0;background:var(--overlay)}
-.sheet{position:relative;background:var(--bg);width:100%;max-width:var(--breedte);max-height:min(90vh,calc(100% - var(--ruimte-5)));overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:var(--ruimte-5) var(--ruimte-4) calc(var(--ruimte-4) + env(safe-area-inset-bottom,0px));animation:up var(--duur) ease-out}
-.sheet:focus{outline:none}
-.sheet h4{margin:0 calc(var(--h-s) + var(--ruimte-2)) var(--ruimte-3) 0;font-size:var(--fs-xl);font-weight:var(--gewicht-zwaar);letter-spacing:var(--spatie-kop);line-height:1.1}
-.sheet .close{position:absolute;top:var(--ruimte-2);right:var(--ruimte-2);width:var(--h-s);height:var(--h-s);display:grid;place-items:center;font-size:var(--fs-xl);color:var(--muted)}
-@keyframes up{from{transform:translateY(var(--ruimte-6));opacity:.5}}
-.lbl{display:block;margin-bottom:var(--ruimte-3)}
-.lbl>span{display:block;font-size:var(--fs-s);font-weight:var(--gewicht-vet);color:var(--muted);margin:0 var(--ruimte-1) var(--ruimte-1)}
-.acts{display:flex;gap:var(--ruimte-2);flex-wrap:wrap;margin-top:var(--ruimte-4)}
-.acts .btn{flex:1 1 auto}
-.pick{display:grid;grid-template-columns:var(--rondje) 1fr;gap:var(--ruimte-3);align-items:center;width:100%;padding:var(--ruimte-3) var(--ruimte-3);border-top:var(--lijn) solid var(--scheiding);min-height:var(--h-m)}
-.pick:first-child{border-top:0}
-/* Favorieten: ster rechts in de zoekbalk */
-/* Zoekveld met een knop rechts erin (ster bij Boodschappen, weekmenu-filter bij Recepten) */
-.zoekveld{position:relative;flex:1}
-.zoekveld .field{padding-right:calc(var(--icoonknop) + var(--ruimte-2) * 2)}
-#add-zoek::-webkit-search-cancel-button,#add-zoek::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
-/* Filter in een zoekbalk (ster bij Boodschappen, weekmenu bij Recepten): gevuld icoon, uit = grijs,
-   aan = volle crème cirkel met donker icoon, zoals de huidige tab in het menu */
-.zoekster{position:absolute;right:var(--ruimte-1);top:50%;transform:translateY(-50%);width:var(--icoonknop);height:var(--icoonknop);display:grid;place-items:center;border-radius:var(--r-rond);background:none;border:0;color:var(--muted);transition:background-color var(--duur),color var(--duur)}
-.zoekster svg{width:var(--icoon-m);height:var(--icoon-m)}
-.zoekster.aan{background:var(--primary);color:var(--primary-ink)}
-.ac-leeg{margin:0;padding:var(--ruimte-4);color:var(--muted);font-size:var(--fs-m)}
-/* Klein icoon achter een naam: ster = favoriet */
-.ster{display:inline-grid;vertical-align:var(--lijn);margin-left:var(--ruimte-1);color:var(--primary)}
-.ster svg{width:var(--icoon-s);height:var(--icoon-s)}
-.schakel{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:0;border-radius:var(--r-m);padding:var(--ruimte-2) var(--ruimte-3);min-height:var(--h-m);margin-bottom:var(--ruimte-3);font-size:var(--fs-basis)}
-.schakel input{appearance:none;-webkit-appearance:none;width:var(--schakel-b);height:var(--schakel-h);border-radius:var(--r-rond);background:var(--line);position:relative;transition:background var(--duur);margin:0;cursor:pointer}
-.schakel input::after{content:"";position:absolute;top:var(--ruimte-0);left:var(--ruimte-0);width:var(--schakel-knop);height:var(--schakel-knop);border-radius:var(--r-rond);background:var(--op-kleur);box-shadow:var(--schaduw-knop);transition:transform var(--duur)}
-.schakel input:checked{background:var(--primary)}
-.schakel input:checked::after{transform:translateX(calc(var(--schakel-b) - var(--schakel-knop) - var(--ruimte-0) * 2))}
-/* Codescherm (eerste keer openen op een telefoon) */
-#code-scherm{position:fixed;inset:0;z-index:var(--z-code);background:var(--bg);display:grid;place-items:center;padding:var(--ruimte-5)}
-.code-kaart{width:100%;max-width:var(--breedte-code);display:grid;gap:var(--ruimte-3);text-align:center}
-.code-kaart img{justify-self:center;border-radius:var(--r-l)}
-.code-kaart h2{margin:var(--ruimte-1) 0 0;font-size:var(--fs-xl);font-weight:var(--gewicht-zwaar)}
-.code-kaart p{margin:0 0 var(--ruimte-2);color:var(--muted)}
-/* Bevestigen */
-#bevestig{z-index:var(--z-bevestig)}
-.bv-kaart{position:relative;width:calc(100% - var(--ruimte-2) * 2);max-width:var(--breedte-bevestig);margin:0 var(--ruimte-2) calc(var(--ruimte-2) + env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:var(--r-xl);padding:var(--ruimte-4) var(--ruimte-4) var(--ruimte-4);display:grid;gap:var(--ruimte-2);animation:up var(--duur) ease-out}
-.bv-kaart p{margin:var(--ruimte-0) var(--ruimte-1) var(--ruimte-2);font-size:var(--fs-basis);text-align:center;line-height:1.35}
-.btn.gevaar{background:var(--accent);color:var(--op-kleur)}
-.btn.ontkoppel{background:var(--ontkoppel);color:var(--op-kleur)}
-.bv-kaart .field{margin-bottom:var(--ruimte-1)}
-/* Melding */
-.toast{position:fixed;left:50%;bottom:calc(var(--actie-afstand) + var(--actie-hoogte) + var(--ruimte-3) + env(safe-area-inset-bottom,0px));transform:translate(-50%,var(--ruimte-5));opacity:0;pointer-events:none;z-index:var(--z-boven);background:var(--ink);color:var(--bg);border-radius:var(--r-m);padding:var(--ruimte-3) var(--ruimte-3);display:flex;align-items:center;gap:var(--ruimte-3);width:max-content;max-width:calc(100% - var(--rand) * 2);transition:opacity var(--duur),transform var(--duur);font-size:var(--fs-m)}
-.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{color:var(--bg);font-weight:var(--gewicht-zwaar);text-decoration:underline;white-space:nowrap}
-/* Laadstaat: grijze vlakken op de plek van de rijen, alleen bij de allereerste keer openen */
-.skelet{display:block;background:var(--line);border-radius:var(--r-s);animation:skelet var(--duur-lus) ease-in-out infinite alternate}
-.skelet-kop{width:30%;height:var(--ruimte-3)}
-.skelet-rond{width:var(--vinkje);height:var(--vinkje);border-radius:var(--r-rond)}
-.skelet-tekst{width:60%;height:var(--ruimte-4)}
-.item:nth-child(3n+2) .skelet-tekst{width:45%}
-.item:nth-child(3n) .skelet-tekst{width:70%}
-@keyframes skelet{to{opacity:.4}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-/* Kleine correcties */
-#terug[hidden]{display:none}
-/* ================= Menu rechtsboven, in de titelregel =================
-   Dicht: een lichte pil met links ⋮ en rechts een volle cirkel met het icoon van de huidige tab.
-   Open: de puntjes vervagen en dezelfde pil wordt smal en groeit naar beneden tot alle tabs erin passen. */
-/* Vaste plek, op elke pagina gelijk (ook bij een lange titel of een terugknop): bovenin de kop, onder de veilige zone
-   plus --ruimte-5 (vrij van de vervaagde rand van Safari), rechts tegen de rand van de inhoud */
-.tabs{position:fixed;top:calc(var(--ruimte-5) + env(safe-area-inset-top,0px));right:max(var(--rand),(100vw - var(--breedte)) / 2 + var(--rand));z-index:var(--z-tabs);width:var(--menu-breedte);height:var(--menu-hoogte)}
-.tabs::before{content:"";position:absolute;top:0;right:0;width:100%;height:100%;border-radius:var(--r-rond);background:var(--menu-vlak);transition:width var(--duur-traag) var(--veer),height var(--duur-traag) var(--veer)}
-.tabs:not(.ingeklapt)::before{width:calc(var(--menu-knop) + var(--ruimte-1) * 2);height:calc(var(--menu-knop) * var(--tab-aantal) + var(--ruimte-1) * (var(--tab-aantal) + 1))}
-.tabs .inner{position:absolute;top:var(--ruimte-1);right:var(--ruimte-1);display:flex;flex-direction:column;gap:var(--ruimte-1);width:var(--menu-knop)}
-.tabs.ingeklapt .inner{gap:0}
-.tabs button{flex:none;display:grid;place-items:center;width:var(--menu-knop);height:var(--menu-knop);overflow:hidden;padding:0;border-radius:var(--r-rond);color:var(--tab-icoon);transition:height var(--duur-traag) var(--veer),opacity var(--duur),background-color var(--duur),color var(--duur),transform var(--duur-snel) var(--veer-tab)}
-.tabs button > *{transition:transform var(--duur-traag) var(--veer)}
-.tabs button svg{width:var(--icoon-m);height:var(--icoon-m)}
-.tabs button:active{transform:scale(.9)}
-.tabs button[aria-current=page]{color:var(--tab-icoon-actief);background:var(--tab-actief)}
-.tabs.ingeklapt button:not([aria-current=page]){height:0;opacity:0;pointer-events:none}
-.tabs.ingeklapt button:not([aria-current=page]) > *{transform:scale(.2)}
-/* Dicht, op een andere tab, en er staat iets op de boodschappenlijst: rood stipje op de cirkel */
-.tabs.ingeklapt .inner:has(button:not([aria-current=page]) #badge:not([hidden]))::after{content:"";position:absolute;top:0;right:0;width:var(--ruimte-3);height:var(--ruimte-3);border-radius:var(--r-rond);background:var(--accent);border:var(--lijn-dik) solid var(--bg)}
-/* ⋮ links in de pil; vervaagt als het menu open is */
-.menu-teken{position:absolute;top:0;bottom:0;left:0;width:calc(var(--ruimte-1) + var(--menu-puntjes));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ruimte-0);pointer-events:none;transition:opacity var(--duur)}
-.menu-teken i{width:var(--ruimte-1);height:var(--ruimte-1);border-radius:var(--r-rond);background:var(--tab-icoon)}
-.tabs:not(.ingeklapt) .menu-teken{opacity:0}
-</style>
+<link rel="stylesheet" href="syztem.css">
+<link rel="stylesheet" href="thema.css">
 </head>
 <body>
 <div id="scroller"><div class="wrap">
-  <header class="top"><button type="button" id="terug" class="back" data-act="inst-terug" hidden><svg data-icoon="pijl-links"></svg><span id="terug-tekst">Instellingen</span></button><div class="toprow"><div><h1 id="title">Boodschappen</h1><p id="subtitle">Even ophalen…</p></div><div id="topextra"></div>
-    <nav class="tabs ingeklapt" aria-label="Onderdelen">
-      <span class="menu-teken" aria-hidden="true"><i></i><i></i><i></i></span>
-      <div class="inner">
-        <button type="button" data-act="tab" data-tab="lijst" aria-label="Boodschappenlijst">
-          <span class="badge"><svg data-icoon="tas" aria-hidden="true"></svg><span id="badge" hidden></span></span></button>
-        <button type="button" data-act="tab" data-tab="week" aria-label="Weekmenu">
-          <svg data-icoon="kalender" aria-hidden="true"></svg></button>
-        <button type="button" data-act="tab" data-tab="recepten" aria-label="Recepten">
-          <svg data-icoon="kookpan" aria-hidden="true"></svg></button>
-        <button type="button" data-act="tab" data-tab="instellingen" aria-label="Instellingen">
-          <svg data-icoon="schuifjes" aria-hidden="true"></svg></button>
+  <header class="top"><button type="button" id="terug" class="back" data-act="inst-terug" hidden><svg data-icoon="pijl-links"></svg><span id="terug-tekst">Instellingen</span></button>
+    <div class="toprow"><div>
+      <button type="button" class="schakelaar" id="schakelaar" aria-haspopup="menu" aria-expanded="false"><h1 id="schakel-titel">Boodschappen</h1><span class="pijl"><svg data-icoon="pijl-onder" aria-hidden="true"></svg><span class="stip" id="stip" hidden></span></span></button>
+      <h1 id="title" hidden>Boodschappen</h1>
+      <div class="schermmenu" id="schermmenu" role="menu" hidden>
+        <button type="button" role="menuitem" data-act="tab" data-tab="lijst"><svg data-icoon="tas" aria-hidden="true"></svg>Boodschappen<span class="n" id="badge" hidden></span></button>
+        <button type="button" role="menuitem" data-act="tab" data-tab="week"><svg data-icoon="kalender" aria-hidden="true"></svg>Weekmenu<span class="n"></span></button>
+        <button type="button" role="menuitem" data-act="tab" data-tab="recepten"><svg data-icoon="kookpan" aria-hidden="true"></svg>Recepten<span class="n"></span></button>
+        <hr>
+        <button type="button" role="menuitem" data-act="tab" data-tab="instellingen"><svg data-icoon="schuifjes" aria-hidden="true"></svg>Instellingen<span class="n"></span></button>
       </div>
-    </nav>
-  </div><div id="headerextra"></div></header>
+      <p id="subtitle" class="note">Even ophalen…</p>
+    </div></div><div id="headerextra"></div></header>
   <main id="main"></main>
 </div></div>
+<div id="topextra"></div>
 
 <div id="sheet-wrap" class="sheet-wrap" hidden>
   <div class="sheet-bg" data-act="sluit"></div>
   <div class="sheet" role="dialog" aria-modal="true" tabindex="-1">
-    <button type="button" class="close" data-act="sluit" aria-label="Sluiten">×</button>
+    <button type="button" class="close" data-act="sluit" aria-label="Sluiten"><svg data-icoon="kruis" aria-hidden="true"></svg></button>
     <div id="sheet-inhoud"></div>
   </div>
 </div>
@@ -538,7 +64,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbw5coGQ3021Tyjm19Ky7-_P
     if (document.getElementById('code-scherm')) return;
     const toon = () => {
       const w = document.createElement('div');
-      w.id = 'code-scherm';
+      w.id = 'code-scherm'; w.className = 'codescherm';
       w.innerHTML = `<form class="code-kaart">
           <img src="icon-180.png" alt="" width="72" height="72">
           <h2>Kravschappen</h2>
@@ -672,7 +198,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbw5coGQ3021Tyjm19Ky7-_P
   document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('preview');
     const b = document.createElement('button');
-    b.type = 'button'; b.id = 'preview-pill'; b.textContent = 'Preview · tik om te resetten';
+    b.type = 'button'; b.id = 'preview-pill'; b.className = 'preview-pil'; b.textContent = 'Preview · tik om te resetten';
     b.onclick = () => bevestig('Voorbeelddata terugzetten naar het begin?', 'Terugzetten').then(ok => { if (ok) window.previewReset(); });
     document.body.appendChild(b);
   });
@@ -693,6 +219,8 @@ const ICONEN = {
   'pijl-rechts': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
   'ster': '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   'ontkoppel': '<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zM7.4 10.7a1.3 1.3 0 0 0 0 2.6h9.2a1.3 1.3 0 0 0 0-2.6z"/></svg>',
+  'kruis': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+  'pijl-onder': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   'min': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12h14"/></svg>',
   'prullenbak': '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="16" height="2.6" rx="1.3"/><rect x="9" y="2.5" width="6" height="3" rx="1.2"/><path d="M6 9h12l-1 10.2a2 2 0 0 1-2 1.8H9a2 2 0 0 1-2-1.8z"/></svg>',
   'plus': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -911,8 +439,8 @@ function openSamen(p, rn, amt, hier) {
     knoppen.push({ k: 'btn soft', t: `Alleen ${rn} weghalen, aantal blijft`, f: () => bewaar('producten', [{ id: p.id, lijstVoor: zonder }]) });
     knoppen.push({ k: 'btn ontkoppel', t: 'Helemaal van de lijst halen', f: async () => { if (await bevestig(`${p.naam} helemaal van de lijst halen?`, 'Van de lijst halen', 'ontkoppel')) haalVanLijst(p); } });
   }
-  openSheet(`<h4>${esc(p.naam)}</h4><p class="samen-uitleg">${uitleg}</p>
-    <div class="samen-knoppen">${knoppen.map((k, i) => `<button type="button" class="${k.k} wide" data-keuze="${i}">${esc(k.t)}</button>`).join('')}</div>`);
+  openSheet(`<h4>${esc(p.naam)}</h4><p class="note">${uitleg}</p>
+    <div class="acts">${knoppen.map((k, i) => `<button type="button" class="${k.k} wide" data-keuze="${i}">${esc(k.t)}</button>`).join('')}</div>`);
   $('#sheet-inhoud').onclick = e => {
     const b = e.target.closest('[data-keuze]'); if (!b) return;
     const k = knoppen[Number(b.dataset.keuze)];
@@ -933,8 +461,8 @@ const VIEWS = {
 };
 function wissel(tab) {
   S.tab = tab;
-  $$('.tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('#title').classList.remove('met-lead');
+  $$('#schermmenu button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('#title').classList.remove('titel-met-lead');
   $('#title').textContent = VIEWS[tab].titel;
   $('#topextra').innerHTML = '';
   $('#headerextra').innerHTML = '';
@@ -961,6 +489,7 @@ function teken() {
   const open = D().producten.filter(nodig).length;
   $('#badge').hidden = !open;
   $('#badge').textContent = open;
+  $('#stip').hidden = !open || S.tab === 'lijst';
   VIEWS[S.tab].teken();
   const ac = $('#ac'); if (ac && !ac.hidden) tekenAc();
 }
@@ -971,10 +500,10 @@ const PIJL_LINKS = ico('pijl-links');
 const PIJL_RECHTS = ico('pijl-rechts');
 function skeletWeek() {
   // Vaste balk onder de titel, net als de winkeltabs op de boodschappenlijst
-  $('#headerextra').innerHTML = `<div class="weekbalk">
-    <button type="button" class="storetab weekpijl" data-act="week" data-d="-1" aria-label="Vorige week">${PIJL_LINKS}</button>
-    <button type="button" class="storetab weeklabel" id="weeklabel" data-act="week-nu"></button>
-    <button type="button" class="storetab weekpijl" data-act="week" data-d="1" aria-label="Volgende week">${PIJL_RECHTS}</button></div>`;
+  $('#headerextra').innerHTML = `<div class="keuzepil stapper">
+    <button type="button" class="stap" data-act="week" data-d="-1" aria-label="Vorige week">${PIJL_LINKS}</button>
+    <button type="button" class="periode" id="weeklabel" data-act="week-nu"></button>
+    <button type="button" class="stap" data-act="week" data-d="1" aria-label="Volgende week">${PIJL_RECHTS}</button></div>`;
   return '<div id="week"></div>';
 }
 function tekenWeek() {
@@ -986,7 +515,7 @@ function tekenWeek() {
     const [van, tot] = [dagen[0], dagen[6]];
     lab.textContent = (van.getMonth() === tot.getMonth() ? van.getDate() : kort(van)) + ' – ' + kort(tot);
     lab.title = `Week ${weeknr(van)}`;
-    lab.classList.toggle('active', S.week === 0);
+    lab.classList.toggle('gekozen', S.week === 0);
     lab.setAttribute('aria-label', S.week === 0 ? 'Deze week' : 'Terug naar deze week');
   }
   const vandaag = iso(new Date());
@@ -995,8 +524,8 @@ function tekenWeek() {
     const plan = D().mealplan.find(m => m.id === datum);
     const rs = ((plan && plan.recepten) || []).map(recept).filter(Boolean);
     const nu = datum === vandaag;
-    return `<h3 class="cat dagkop${nu ? ' vandaag' : ''}${rs.length ? '' : ' leeg'}"><span>${cap(DAGEN[d.getDay()])} ${kort(d)}${nu ? '<span class="chip vandaag-chip">Vandaag</span>' : ''}</span></h3>
-      <div class="items dag-groep">${rs.map(r => receptKaart(r, datum)).join('')}${rs.length ? '' : `<button type="button" class="dag-plus-rij" data-act="koppel" data-datum="${datum}" aria-label="Recept toevoegen aan ${DAGEN[d.getDay()]} ${kort(d)}"><span class="addbtn" aria-hidden="true">${ico('plus', 'class="plus"')}</span></button>`}</div>`;
+    return `<h3 class="cat${nu ? ' vandaag' : ''}"><span>${cap(DAGEN[d.getDay()])} ${kort(d)}${nu ? '<span class="chip vol">Vandaag</span>' : ''}</span></h3>
+      <div class="items">${rs.map(r => receptKaart(r, datum)).join('')}${rs.length ? '' : `<button type="button" class="item actie" data-act="koppel" data-datum="${datum}" aria-label="Recept toevoegen aan ${DAGEN[d.getDay()]} ${kort(d)}"><span class="check"><span class="tick plus" aria-hidden="true">${ico('plus', 'class="uit"')}</span><span class="pname">Recept kiezen</span></span></button>`}</div>`;
   }).join('');
 }
 function receptKaart(r, datum) {
@@ -1006,30 +535,30 @@ function receptKaart(r, datum) {
   const n = ingr.filter(i => { const p = prod(i.product); return nodig(p) && voorLijst(p.lijstVoor).includes(r.naam); }).length;
   let h = `<div class="swipe${S.swipeOpen === key ? ' open' : ''}" data-key="${esc(key)}" data-datum="${datum}" data-r="${esc(r.id)}" style="--n:3">
     <div class="swipe-acties"><button type="button" class="swipe-wk" style="--c:var(--veeg-open)" data-act="dag-kopie" aria-label="${esc(r.naam)} naar een andere dag kopiëren">${ico('kopie')}</button><button type="button" class="swipe-wk" style="--c:var(--wijzig)" data-act="koppel" data-datum="${datum}" aria-label="Recepten van deze dag wijzigen">${PEN_ICON}</button><button type="button" class="swipe-wk" style="--c:var(--ontkoppel)" data-act="dag-ontkoppel" aria-label="${esc(r.naam)} van deze dag halen">${ONTKOPPEL_ICON}</button></div>
-    <article class="recipe swipe-kaart">
-    <button type="button" class="recipe-head" data-act="klap" data-key="${esc(key)}" aria-expanded="${open}">
+    <div class="klaprij swipe-kaart">
+    <button type="button" class="check" data-act="klap" data-key="${esc(key)}" aria-expanded="${open}">
       ${receptLead(r)}
       <span><span class="pname">${esc(r.naam)}</span></span>
-      <span class="chev"></span></button>`;
+      <span class="chevr klap"></span></button>`;
   if (open) {
-    h += '<ul class="ings">' + (ingr.length ? ingr.map(i => {
+    h += '<ul class="items klap-inhoud">' + (ingr.length ? ingr.map(i => {
       const p = prod(i.product), w = winkel(winkelVan(p));
       const label = voorLabel(r, datum), voor = voorLijst(p.lijstVoor);
       const hier = voor.includes(label) || voor.includes(r.naam);
       const stand = !nodig(p) ? '' : hier ? 'on' : 'elders';
       // Alleen het rondje is klikbaar; de rest van de rij is om te lezen
-      return `<li><div class="ing ${stand}">
-        <button type="button" class="ingknop" data-act="ing" data-p="${esc(p.id)}" data-r="${esc(r.id)}" data-d="${datum}" data-a="${esc(i.hoeveelheid || '')}" aria-pressed="${stand === 'on'}" aria-label="${esc(p.naam)} ${stand === 'on' ? 'van de lijst halen' : 'op de lijst zetten'}">${ADD_KNOP}</button>
-        <span class="pname">${esc(p.naam)}</span><span class="iamt">${esc(i.hoeveelheid || '')}</span>
+      return `<li class="item ${stand}"><div class="check">
+        <button type="button" class="vinkknop" data-act="ing" data-p="${esc(p.id)}" data-r="${esc(r.id)}" data-d="${datum}" data-a="${esc(i.hoeveelheid || '')}" aria-pressed="${stand === 'on'}" aria-label="${esc(p.naam)} ${stand === 'on' ? 'van de lijst halen' : 'op de lijst zetten'}">${ADD_KNOP}</button>
+        <span class="pname">${esc(p.naam)}</span><span class="getal">${esc(i.hoeveelheid || '')}</span>
         ${stand && w ? winkelChip(w) : '<span></span>'}</div></li>`;
-    }).join('') : '<li class="ing leeg-ing"><span></span><span class="pmeta">Dit recept heeft nog geen producten.</span></li>') + '</ul>';
+    }).join('') : '<li class="item"><div class="check zonder-voor"><span class="pmeta">Dit recept heeft nog geen producten.</span></div></li>') + '</ul>';
   }
-  return h + '</article></div>';
+  return h + '</div></div>';
 }
 
 /* Vegen: kaart naar links schuiven toont de verwijderknop, ver doorvegen verwijdert meteen */
 const STER_ICON = ico('ster');
-const sterTje = p => p.favoriet ? '<span class="ster" aria-label="favoriet">'+STER_ICON+'</span>' : '';
+const sterTje = p => p.favoriet ? '<span class="naam-icoon" aria-label="favoriet">'+STER_ICON+'</span>' : '';
 const ONTKOPPEL_ICON = ico('ontkoppel');
 /** Breedte van de veegknoppen samen (aantal x --veegknop). */
 const breedte = sw => [...$('.swipe-acties', sw).children].reduce((t, b) => t + b.offsetWidth, 0) || 72;
@@ -1055,16 +584,16 @@ function openItem(id) {
   let gekozenWinkel = winkelVan(p);
   openSheet(`<h4>${esc(p.naam)}</h4>
     <h3 class="cat"><span>Aantal</span></h3>
-    <div class="stepper">
-      <button type="button" class="step" data-stap="-1" aria-label="Minder">${MIN}</button>
-      <input class="field stepval" id="aantal-val" value="${esc(p.lijstHoeveelheid || '')}" placeholder="Geen aantal" autocomplete="off" aria-label="Aantal of hoeveelheid">
-      <button type="button" class="step" data-stap="1" aria-label="Meer">${PLUS}</button>
+    <div class="teller">
+      <button type="button" class="stap" data-stap="-1" aria-label="Minder">${MIN}</button>
+      <input class="field waarde" id="aantal-val" value="${esc(p.lijstHoeveelheid || '')}" placeholder="Geen aantal" autocomplete="off" aria-label="Aantal of hoeveelheid">
+      <button type="button" class="stap" data-stap="1" aria-label="Meer">${PLUS}</button>
     </div>
-    <div class="snelkeuze">${SNEL.map(n => `<button type="button" data-snel="${n}">${n}</button>`).join('')}<button type="button" data-snel="">Geen</button></div>
+    <div class="keuzepil in-venster snel">${SNEL.map(n => `<button type="button" data-snel="${n}">${n}</button>`).join('')}<button type="button" data-snel="">Geen</button></div>
     ${winkels().length > 1 ? `<h3 class="cat"><span>Winkel</span></h3>
-    <div class="stores item-winkels">${winkels().map(w => `<button type="button" class="storetab${w.id === gekozenWinkel ? ' active' : ''}" style="--c:${kleurVan(w)}" data-winkel="${esc(w.id)}">${esc(w.naam)}</button>`).join('')}</div>` : ''}`);
+    <div class="keuzepil kleur in-venster item-winkels">${winkels().map(w => `<button type="button" class="${w.id === gekozenWinkel ? 'gekozen' : ''}" style="--c:${kleurVan(w)}" data-winkel="${esc(w.id)}">${esc(w.naam)}</button>`).join('')}</div>` : ''}`);
   const inp = $('#aantal-val');
-  const markeer = () => $$('.snelkeuze button').forEach(b => b.classList.toggle('gekozen', b.dataset.snel === inp.value.trim() && b.dataset.snel !== ''));
+  const markeer = () => $$('.snel button').forEach(b => b.classList.toggle('gekozen', b.dataset.snel === inp.value.trim() && b.dataset.snel !== ''));
   // Elke aanpassing wordt meteen opgeslagen; typen wordt na een korte pauze bewaard
   let typTimer;
   const opslaan = () => {
@@ -1077,13 +606,13 @@ function openItem(id) {
     const sn = e.target.closest('[data-snel]');
     if (sn) { inp.value = sn.dataset.snel; markeer(); opslaan(); return; }
     const wk = e.target.closest('[data-winkel]');
-    if (wk) { gekozenWinkel = wk.dataset.winkel; $$('.item-winkels .storetab').forEach(b => b.classList.toggle('active', b === wk)); opslaan(); return; }
+    if (wk) { gekozenWinkel = wk.dataset.winkel; $$('.item-winkels button').forEach(b => b.classList.toggle('gekozen', b === wk)); opslaan(); return; }
   };
   inp.oninput = () => { markeer(); clearTimeout(typTimer); typTimer = setTimeout(opslaan, 500); };
   inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); opslaan(); sluitSheet(); } };
   markeer();
 }
-const ADD_KNOP = '<span class="addbtn" aria-hidden="true">' + ico('plus', 'class="plus"') + ico('tas', 'class="bag"') + '</span>';
+const ADD_KNOP = '<span class="tick plus" aria-hidden="true">' + ico('plus', 'class="uit"') + ico('tas', 'class="aan"') + '</span>';
 const PRUL_ICON = ico('prullenbak');
 let veeg = null, klikOnderdrukken = false;
 function sluitVeeg() {
@@ -1146,8 +675,8 @@ function openKopie(rid) {
   const dagRij = d => {
     const id = iso(d), op = receptenOp(id), aan = op.includes(rid);
     const anders = op.filter(x => x !== rid).map(x => (recept(x) || {}).naam).filter(Boolean).join(', ');
-    return `<button type="button" class="pick${aan ? ' on' : ''}" data-dag="${id}" aria-pressed="${aan}">
-      <span class="tick"></span><span><span class="pname">${cap(DAGEN[d.getDay()])} ${kort(d)}</span>${anders ? `<span class="pmeta">${esc(anders)}</span>` : ''}</span></button>`;
+    return `<button type="button" class="item pick${aan ? ' on' : ''}" data-dag="${id}" aria-pressed="${aan}"><span class="check">
+      <span class="tick"></span><span><span class="pname">${cap(DAGEN[d.getDay()])} ${kort(d)}</span>${anders ? `<span class="pmeta">${esc(anders)}</span>` : ''}</span></span></button>`;
   };
   const week = (w, kop) => { const ds = weekDagen(w); return `<section><h3 class="cat"><span>${kop || ds[0].getDate() + ' – ' + kort(ds[6])}</span></h3><div class="items">${ds.map(dagRij).join('')}</div></section>`; };
   openSheet(`<h4>${esc(r.naam)} kopiëren</h4>
@@ -1173,8 +702,8 @@ function openKoppel(datum) {
   }
   openSheet(`<h4>${cap(DAGEN[d.getDay()])} ${kort(d)}</h4>
     <div class="add" id="koppel-rij"><input type="search" class="field" id="koppel-zoek" placeholder="Zoek een recept" autocomplete="off" aria-label="Recept zoeken"><button type="button" class="btn" data-act="recept-nieuw-dag" data-datum="${datum}">Nieuw</button></div>
-    <div id="koppel">${perReceptCat(rs).map(g => `<section class="koppel-groep"><h3 class="cat"><span>${esc(g.naam)}</span></h3><div class="items">${g.rs.map(r => `<button type="button" class="pick${gekozen.has(r.id) ? ' on' : ''}" data-id="${esc(r.id)}" data-naam="${esc(r.naam.toLowerCase())}" aria-pressed="${gekozen.has(r.id)}">
-      <span class="tick"></span><span class="pname">${esc(r.naam)}</span></button>`).join('')}</div></section>`).join('')}</div>
+    <div id="koppel">${perReceptCat(rs).map(g => `<section class="koppel-groep"><h3 class="cat"><span>${esc(g.naam)}</span></h3><div class="items">${g.rs.map(r => `<button type="button" class="item pick${gekozen.has(r.id) ? ' on' : ''}" data-id="${esc(r.id)}" data-naam="${esc(r.naam.toLowerCase())}" aria-pressed="${gekozen.has(r.id)}"><span class="check">
+      <span class="tick"></span><span class="pname">${esc(r.naam)}</span></span></button>`).join('')}</div></section>`).join('')}</div>
     <p class="note" id="koppel-leeg" hidden>Geen recept gevonden.</p>`);
   $('#koppel-zoek').oninput = e => {
     const q = e.target.value.trim().toLowerCase();
@@ -1196,11 +725,11 @@ function openKoppel(datum) {
 }
 
 /* ---------- Boodschappenlijst ---------- */
-const TOEVOEG_KNOP = `<button type="button" class="round toevoeg-knop" data-act="toevoeg-open" aria-label="Zoeken of toevoegen">${ico('plus')}</button>`;
+const TOEVOEG_KNOP = `<button type="button" class="actieknop" data-act="toevoeg-open" aria-label="Zoeken of toevoegen">${ico('plus')}</button>`;
 function skeletLijst() {
   // De + onderin opent het zoekvenster
   $('#topextra').innerHTML = TOEVOEG_KNOP;
-  $('#headerextra').innerHTML = '<div class="stores" id="stores"></div>';
+  $('#headerextra').innerHTML = '<div class="keuzepil kleur" id="stores"></div>';
   // Net naar Boodschappen gewisseld: de gekozen winkel in beeld schuiven (zie tekenLijst)
   S.winkelTonen = true;
   return '<div id="lijst"></div>';
@@ -1218,8 +747,8 @@ function openZoeken() {
           ${ico('ster-vol')}
         </button></span>
     </form>
-    <div class="ac-lijst" id="ac" role="listbox" hidden></div>`);
-  $('.sheet').classList.add('zoeken');
+    <div class="items scroll-lijst" id="ac" role="listbox" hidden></div>`);
+  $('.sheet').classList.add('vast');
   tekenAc();
 }
 const ALLES = '*';
@@ -1244,9 +773,9 @@ function tekenLijst() {
   sub('');
   const totaal = D().producten.filter(nodig).length;
   const pil = $('#stores'), x = pil.scrollLeft;
-  pil.innerHTML = `<button type="button" class="storetab${alles ? ' active' : ''}" style="--c:var(--actief)" data-act="winkel" data-id="${ALLES}">Alles <span class="n${totaal ? '' : ' leeg'}">${totaal}</span></button>` + ws.map(s => {
+  pil.innerHTML = `<button type="button" class="${alles ? 'gekozen' : ''}" style="--c:var(--actief)" data-act="winkel" data-id="${ALLES}">Alles <span class="n${totaal ? '' : ' leeg'}">${totaal}</span></button>` + ws.map(s => {
     const n = D().producten.filter(p => nodig(p) && winkelVan(p) === s.id).length;
-    return `<button type="button" class="storetab${s.id === S.winkel ? ' active' : ''}" style="--c:${kleurVan(s)}" data-act="winkel" data-id="${esc(s.id)}">${esc(s.naam)} <span class="n${n ? '' : ' leeg'}">${n}</span></button>`;
+    return `<button type="button" class="${s.id === S.winkel ? 'gekozen' : ''}" style="--c:${kleurVan(s)}" data-act="winkel" data-id="${esc(s.id)}">${esc(s.naam)} <span class="n${n ? '' : ' leeg'}">${n}</span></button>`;
   }).join('');
   // Bij het verversen (elke 5 seconden) blijft de pil staan waar je hem zelf neerzette;
   // alleen bij het openen van Boodschappen of het kiezen van een winkel schuift hij naar de gekozen winkel
@@ -1265,9 +794,8 @@ function tekenLijst() {
   }
   h += catBlokken(open, alles ? ALLES : S.winkel);
   if (klaar.length) {
-    h += `<section class="basket"><h3 class="cat"><span>Gekocht</span></h3>
-      <div class="items">${klaar.map(itemRij).join('')}</div>
-      ${S.kies ? '' : `<button type="button" class="wis-knop" data-act="mandje-leeg">${ONTKOPPEL_ICON}Leeg maken</button>`}</section>`;
+    h += `<section><h3 class="cat"><span>Gekocht</span></h3>
+      <div class="items">${klaar.map(itemRij).join('')}${S.kies ? '' : `<button type="button" class="item actie gevaar" data-act="mandje-leeg"><span class="check"><span class="tick min" aria-hidden="true">${ico('min')}</span><span class="pname">Leeg maken</span></span></button>`}</div></section>`;
   }
   $('#lijst').innerHTML = h;
 }
@@ -1295,7 +823,7 @@ function tekenKiesKop() {
   const n = S.kies.size;
   $('#title').textContent = n ? n + ' gekozen' : 'Kies items';
   pasTitelAan();
-  $('#topextra').innerHTML = `<div class="kies-acties">
+  $('#topextra').innerHTML = `<div class="actiebalk">
     <button type="button" class="btn soft" data-act="kies-stop">Annuleer</button>
     <button type="button" class="btn" data-act="kies-verplaats"${n ? '' : ' disabled'}>Verplaats</button></div>`;
 }
@@ -1305,7 +833,7 @@ function openVerplaats() {
   const huidig = new Set(gekozen.map(winkelVan));
   const nu = huidig.size === 1 ? [...huidig][0] : null;
   openSheet(`<h4>${aantal(gekozen.length, 'item', 'items')} verplaatsen naar</h4>
-    <div class="stores item-winkels">${winkels().map(w => `<button type="button" class="storetab${w.id === nu ? ' active' : ''}" style="--c:${kleurVan(w)}" data-winkel="${esc(w.id)}">${esc(w.naam)}</button>`).join('')}</div>`);
+    <div class="keuzepil kleur in-venster item-winkels">${winkels().map(w => `<button type="button" class="${w.id === nu ? 'gekozen' : ''}" style="--c:${kleurVan(w)}" data-winkel="${esc(w.id)}">${esc(w.naam)}</button>`).join('')}</div>`);
   $('#sheet-inhoud').onclick = e => {
     const wk = e.target.closest('[data-winkel]'); if (!wk) return;
     const doel = wk.dataset.winkel;
@@ -1322,7 +850,7 @@ function openVerplaats() {
 }
 /** De winkelpil scrolt opzij: staat de gekozen winkel buiten beeld, schuif hem dan naar het midden. De volgorde blijft gelijk. */
 function toonGekozenWinkel() {
-  const pil = $('#stores'), a = pil && $('.storetab.active', pil);
+  const pil = $('#stores'), a = pil && $('button.gekozen', pil);
   if (!a) return;
   const p = pil.getBoundingClientRect(), r = a.getBoundingClientRect();
   if (r.left >= p.left && r.right <= p.right) return;
@@ -1334,10 +862,10 @@ function itemRij(p) {
   // Kiesmodus: de hele rij is een knop; gekozen = crème met een vinkje rechts
   if (S.kies) {
     const aan = S.kies.has(p.id);
-    return `<button type="button" class="item kies-rij${aan ? ' gekozen' : ''}" data-act="kies" data-id="${esc(p.id)}" aria-pressed="${aan}">
-      <div class="check${chip ? ' metchip' : ''}">
+    return `<button type="button" class="item${aan ? ' gekozen' : ''}" data-act="kies" data-id="${esc(p.id)}" aria-pressed="${aan}">
+      <div class="check zonder-voor">
         <span><span class="pname">${esc(p.naam)}</span>${meta ? `<span class="pmeta">${esc(meta)}</span>` : ''}</span>${chip}
-        <span class="kies-vink" aria-hidden="true">${ico('vinkje')}</span>
+        <span class="gekozen-vink" aria-hidden="true">${ico('vinkje')}</span>
       </div>
     </button>`;
   }
@@ -1395,26 +923,26 @@ function tekenAc() {
   if (!hits.length && !q && !S.acFav) { sluitAc(); return; }
   const exact = hits.some(p => p.naam.toLowerCase() === q);
   const markeer = n => { if (!q) return esc(n); const i = n.toLowerCase().indexOf(q); return esc(n.slice(0, i)) + '<b>' + esc(n.slice(i, i + q.length)) + '</b>' + esc(n.slice(i + q.length)); };
-  const acRij = p => `<div class="swipe${S.swipeOpen === 'ac:' + p.id ? ' open' : ''}" data-key="ac:${esc(p.id)}" style="--n:3">${productVeegKnoppen(p)}<div class="ac-item swipe-kaart${nodig(p) ? ' on' : ''}" role="option">
-      <button type="button" class="ac-plus" data-act="ac-plus" data-id="${esc(p.id)}" aria-pressed="${nodig(p)}" aria-label="${esc(p.naam)} ${nodig(p) ? 'van de lijst halen' : 'op de lijst zetten'}">${ADD_KNOP}</button>
-      <button type="button" class="ac-naam pname" data-act="ac-kies" data-naam="${esc(p.naam)}">${markeer(p.naam)}${sterTje(p)}</button>
-      ${winkelChip(winkel(winkelVan(p)))}</div></div>`;
+  const acRij = p => `<div class="swipe${S.swipeOpen === 'ac:' + p.id ? ' open' : ''}" data-key="ac:${esc(p.id)}" style="--n:3">${productVeegKnoppen(p)}<div class="item ac-item swipe-kaart${nodig(p) ? ' on' : ''}" role="option"><div class="check">
+      <button type="button" class="vinkknop" data-act="ac-plus" data-id="${esc(p.id)}" aria-pressed="${nodig(p)}" aria-label="${esc(p.naam)} ${nodig(p) ? 'van de lijst halen' : 'op de lijst zetten'}">${ADD_KNOP}</button>
+      <button type="button" class="pname" data-act="ac-kies" data-naam="${esc(p.naam)}">${markeer(p.naam)}${sterTje(p)}</button>
+      ${winkelChip(winkel(winkelVan(p)))}</div></div></div>`;
   let h = '';
   // Ster aan: alleen favorieten (ook tijdens het zoeken)
   {
     const lijst = S.acFav ? hits.filter(p => p.favoriet) : hits;
-    if (S.acFav && !lijst.length) h += `<p class="ac-leeg">${q ? 'Geen favoriet gevonden.' : 'Nog geen favorieten. Geef een product een ster bij Instellingen &gt; Producten.'}</p>`;
+    if (S.acFav && !lijst.length) h += `<p class="note">${q ? 'Geen favoriet gevonden.' : 'Nog geen favorieten. Geef een product een ster bij Instellingen &gt; Producten.'}</p>`;
     // Per categorie, in dezelfde volgorde als bij Producten; zoeken filtert binnen de categorieën
     const ids = cats().map(c => c.id);
     [...ids, ...new Set(lijst.map(p => p.categorie).filter(c => !ids.includes(c)))].forEach(c => {
       const inCat = lijst.filter(p => (p.categorie || 'overig') === c);
-      if (inCat.length) h += `<div class="ac-kop"><span>${esc(catNaam(c))}</span></div>` + inCat.map(acRij).join('');
+      if (inCat.length) h += `<h3 class="cat plak"><span>${esc(catNaam(c))}</span></h3>` + inCat.map(acRij).join('');
     });
   }
-  if (q && !exact) h = `<div class="ac-item" role="option">
-      <button type="button" class="ac-plus" data-act="ac-kies" data-naam="${esc(inp.value.trim())}" data-nieuw="1" aria-label="Nieuw product">${ADD_KNOP}</button>
-      <button type="button" class="ac-naam pname ac-nieuw" data-act="ac-kies" data-naam="${esc(inp.value.trim())}" data-nieuw="1">${esc(cap(inp.value.trim()))}</button>
-      <span class="status">nieuw product</span></div>` + h;
+  if (q && !exact) h = `<div class="item actie nadruk ac-item" role="option"><div class="check">
+      <button type="button" class="vinkknop" data-act="ac-kies" data-naam="${esc(inp.value.trim())}" data-nieuw="1" aria-label="Nieuw product">${ADD_KNOP}</button>
+      <button type="button" class="pname" data-act="ac-kies" data-naam="${esc(inp.value.trim())}" data-nieuw="1">${esc(cap(inp.value.trim()))}</button>
+      <span class="pmeta">nieuw product</span></div></div>` + h;
   box.innerHTML = h;
   box.hidden = false;
 }
@@ -1458,10 +986,10 @@ function skeletRecepten() {
     $('#terug').dataset.act = bewerk ? 'recept-annuleer' : 'recept-terug';
     $('#terug-tekst').textContent = bewerk ? 'Annuleer' : 'Recepten';
     // Bewerken: veeg een product of stap naar links (potlood). In de bewerkmodus is de actieknop onderin het vinkje (opslaan).
-    $('#topextra').innerHTML = bewerk ? `<button type="button" class="round bewerk-knop" data-act="recept-opslaan" aria-label="Opslaan">${ico('vinkje')}</button>` : '';
+    $('#topextra').innerHTML = bewerk ? `<button type="button" class="actieknop" data-act="recept-opslaan" aria-label="Opslaan">${ico('vinkje')}</button>` : '';
     if (bewerk) {
-      $('#title').classList.add('met-lead');
-      $('#title').innerHTML = `<input id="emoji-invoer" class="titel-lead" value="${esc(S.receptBewerk.emoji || '')}" placeholder="${esc((S.receptBewerk.naam || '').charAt(0).toUpperCase())}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Emoji van het recept"><textarea id="titel-invoer" class="titel-invoer" rows="1" placeholder="Naam van het recept" autocomplete="off" aria-label="Naam van het recept">${esc(S.receptBewerk.naam)}</textarea>`;
+      $('#title').classList.add('titel-met-lead');
+      $('#title').innerHTML = `<input id="emoji-invoer" class="lead groot" value="${esc(S.receptBewerk.emoji || '')}" placeholder="${esc((S.receptBewerk.naam || '').charAt(0).toUpperCase())}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Emoji van het recept"><textarea id="titel-invoer" class="field titel" rows="1" placeholder="Naam van het recept" autocomplete="off" aria-label="Naam van het recept">${esc(S.receptBewerk.naam)}</textarea>`;
       requestAnimationFrame(() => { groeiTitel(); groeiStappen(); });
       return `<div id="recept-detail">${bewerkHtml()}</div>`;
     }
@@ -1471,7 +999,7 @@ function skeletRecepten() {
   S.receptOpen = null;
   // Nieuw staat naast de zoekbalk, dus geen actieknop onderin
   // In de zoekbalk rechts het weekmenu-icoon: alleen recepten die vanaf vandaag gepland staan (zoals de ster bij Boodschappen)
-  $('#headerextra').innerHTML = `<div class="add"><span class="zoekveld"><input type="search" class="field kopzoek" id="zoek-r" placeholder="Zoek recept of product" value="${esc(S.zoekR)}" autocomplete="off" aria-label="Recepten zoeken">
+  $('#headerextra').innerHTML = `<div class="add"><span class="zoekveld"><input type="search" class="field" id="zoek-r" placeholder="Zoek recept of product" value="${esc(S.zoekR)}" autocomplete="off" aria-label="Recepten zoeken">
     <button type="button" class="zoekster${S.receptWeek ? ' aan' : ''}" data-act="recept-weekfilter" aria-pressed="${S.receptWeek}" aria-label="Alleen recepten die vanaf vandaag gepland staan">${ico('kalender')}</button></span><button type="button" class="btn" data-act="recept-nieuw">Nieuw</button></div>`;
   return '<div id="recepten"></div>';
 }
@@ -1483,27 +1011,27 @@ function bewerkHtml() {
   const d = S.receptBewerk;
   const ingr = d.ingredienten.map((i, k) => ({ i, k, p: rbProd(i.product) })).filter(x => x.p);
   return `<h3 class="cat"><span>Categorie</span></h3>
-    <div class="items"><select id="rb-cat" class="kaal-select" aria-label="Categorie">${opties(rcats(), d.categorie || 'overig')}</select></div>
+    <div class="items"><select id="rb-cat" class="field kaal" aria-label="Categorie">${opties(rcats(), d.categorie || 'overig')}</select></div>
     <h3 class="cat"><span>Producten</span></h3>
-    <div class="rb-wrap"><div class="items">
-      ${ingr.map(x => `<div class="item"><div class="check bewerkrij">
-        <button type="button" class="minrond" data-act="rb-weg" data-i="${x.k}" aria-label="${esc(x.p.naam)} weghalen">${MIN_ICON}</button>
+    <div class="met-keuzelijst"><div class="items">
+      ${ingr.map(x => `<div class="item"><div class="check bewerk">
+        <button type="button" class="vinkknop" data-act="rb-weg" data-i="${x.k}" aria-label="${esc(x.p.naam)} weghalen"><span class="tick min" aria-hidden="true">${MIN_ICON}</span></button>
         <span class="pname">${esc(x.p.naam)}</span>
-        <input class="aantal-invoer" data-i="${x.k}" value="${esc(x.i.hoeveelheid || '')}" placeholder="Aantal" autocomplete="off" aria-label="Aantal ${esc(x.p.naam)}"></div></div>`).join('')}
-      <div class="item rb-toevoeg"><div class="check bewerkrij">
-        <span class="addbtn" aria-hidden="true">${ico('plus', 'class="plus"')}</span>
-        <input id="rb-zoek" placeholder="Product toevoegen" autocomplete="off" autocorrect="off" enterkeyhint="done" aria-label="Product toevoegen"></div></div>
-    </div><div class="ac-lijst" id="rb-ac" hidden></div></div>
+        <input class="field klein aantal-invoer" data-i="${x.k}" value="${esc(x.i.hoeveelheid || '')}" placeholder="Aantal" autocomplete="off" aria-label="Aantal ${esc(x.p.naam)}"></div></div>`).join('')}
+      <div class="item actie"><div class="check">
+        <span class="tick plus" aria-hidden="true">${ico('plus', 'class="uit"')}</span>
+        <input id="rb-zoek" class="field kaal" placeholder="Product toevoegen" autocomplete="off" autocorrect="off" enterkeyhint="done" aria-label="Product toevoegen"></div></div>
+    </div><div class="items zwevend" id="rb-ac" hidden></div></div>
     <h3 class="cat"><span>Bereiding</span></h3>
     <div class="items" id="rb-stappen" data-sorteer="stappen">
-      ${d.stappen.map((t, k) => `<div class="item" data-sid="${k}"><div class="check staprij">
+      ${d.stappen.map((t, k) => `<div class="item" data-sid="${k}"><div class="check stap">
         <span class="pos" style="--c:var(--primary)">${k + 1}</span>
-        <textarea class="stap-invoer" data-k="${k}" rows="1" enterkeyhint="next" placeholder="Beschrijf stap ${k + 1}" aria-label="Stap ${k + 1}">${esc(t)}</textarea>
-        <button type="button" class="minrond" data-act="rb-stap-weg" data-k="${k}" aria-label="Stap ${k + 1} weghalen">${MIN_ICON}</button>
+        <textarea class="field kaal stap-invoer" data-k="${k}" rows="1" enterkeyhint="next" placeholder="Beschrijf stap ${k + 1}" aria-label="Stap ${k + 1}">${esc(t)}</textarea>
+        <button type="button" class="vinkknop" data-act="rb-stap-weg" data-k="${k}" aria-label="Stap ${k + 1} weghalen"><span class="tick min" aria-hidden="true">${MIN_ICON}</span></button>
         <span class="greep" aria-label="Stap ${k + 1} verslepen">${GREEP_ICON}</span></div></div>`).join('')}
-      <button type="button" class="item rb-stap-plus" data-act="rb-stap-plus"><span class="check bewerkrij">
-        <span class="addbtn" aria-hidden="true">${ico('plus', 'class="plus"')}</span>
-        <span class="pmeta">Stap toevoegen</span></span></button>
+      <button type="button" class="item actie" data-act="rb-stap-plus"><span class="check">
+        <span class="tick plus" aria-hidden="true">${ico('plus', 'class="uit"')}</span>
+        <span class="pname">Stap toevoegen</span></span></button>
     </div>`;
 }
 /** Het titelveld groeit mee met lange receptnamen, zodat je de hele naam ziet. */
@@ -1553,17 +1081,17 @@ function tekenRbAc() {
   const hits = [...D().producten, ...(S.rbNieuw || [])].filter(p => p.naam.toLowerCase().includes(q))
     .sort((a, b) => (b.naam.toLowerCase().startsWith(q) - a.naam.toLowerCase().startsWith(q)) || opNaam(a, b)).slice(0, 8);
   const exact = hits.some(p => p.naam.toLowerCase() === q);
-  let h = hits.map(p => `<button type="button" class="ac-item rz-rij${al.has(p.id) ? ' on' : ''}" data-act="rb-kies" data-id="${esc(p.id)}">
-      <span class="ac-plus">${ADD_KNOP}</span><span class="ac-naam pname">${esc(p.naam)}</span>${winkelChip(winkel(p.winkel))}</button>`).join('');
-  if (!exact) h += `<button type="button" class="ac-item rz-rij" data-act="rb-nieuw" data-naam="${esc(inp.value.trim())}">
-      <span class="ac-plus">${ADD_KNOP}</span><span class="ac-naam pname ac-nieuw">${esc(cap(inp.value.trim()))}</span><span class="status">nieuw product</span></button>`;
+  let h = hits.map(p => `<button type="button" class="item ac-item${al.has(p.id) ? ' on' : ''}" data-act="rb-kies" data-id="${esc(p.id)}"><span class="check">
+      ${ADD_KNOP}<span class="pname">${esc(p.naam)}</span>${winkelChip(winkel(p.winkel))}</span></button>`).join('');
+  if (!exact) h += `<button type="button" class="item actie nadruk ac-item" data-act="rb-nieuw" data-naam="${esc(inp.value.trim())}"><span class="check">
+      ${ADD_KNOP}<span class="pname">${esc(cap(inp.value.trim()))}</span><span class="pmeta">nieuw product</span></span></button>`;
   box.innerHTML = h;
   box.hidden = false;
 }
 /** Titel van de receptpagina: links het rondje met de emoji (of beginletter). Aanpassen kan alleen in de bewerkmodus. */
 function receptTitel(r) {
-  $('#title').classList.add('met-lead');
-  $('#title').innerHTML = `<span class="titel-lead" aria-hidden="true">${esc(r.emoji || r.naam.charAt(0).toUpperCase())}</span><span class="titel-tekst">${esc(r.naam)}</span>`;
+  $('#title').classList.add('titel-met-lead');
+  $('#title').innerHTML = `<span class="lead groot" aria-hidden="true">${esc(r.emoji || r.naam.charAt(0).toUpperCase())}</span><span class="titel-tekst">${esc(r.naam)}</span>`;
 }
 function tekenReceptDetail() {
   if (S.receptBewerk) return; // tijdens het bewerken niet opnieuw tekenen, anders verlies je wat je typt
@@ -1576,9 +1104,9 @@ function tekenReceptDetail() {
     <div class="swipe-acties"><button type="button" class="swipe-wk" style="--c:var(--wijzig)" data-act="recept-bewerkmodus" aria-label="${esc(label)} wijzigen">${PEN_ICON}</button></div>
     <div class="item swipe-kaart">${rij}</div></div>`;
   $('#recept-detail').innerHTML = `<h3 class="cat"><span>Producten</span></h3>
-    ${ingr.length ? `<div class="items">${ingr.map((i, k) => veeg('rp:' + k, i.p.naam, `<div class="check detailrij"><span class="pname">${esc(i.p.naam)}</span><span class="iamt">${esc(i.a || '')}</span>${winkelChip(winkel(i.p.winkel))}</div>`)).join('')}</div>`
+    ${ingr.length ? `<div class="items">${ingr.map((i, k) => veeg('rp:' + k, i.p.naam, `<div class="check zonder-voor"><span class="pname">${esc(i.p.naam)}</span><span class="getal">${esc(i.a || '')}</span>${winkelChip(winkel(i.p.winkel))}</div>`)).join('')}</div>`
       : '<div class="empty">Nog geen producten.<br><button type="button" class="btn" data-act="recept-bewerkmodus">Recept aanvullen</button></div>'}
-    ${naarStappen(r.uitleg).length ? `<h3 class="cat"><span>Bereiding</span></h3><div class="items">${naarStappen(r.uitleg).map((t, k) => veeg('rs:' + k, 'Stap ' + (k + 1), `<div class="check stapweergave"><span class="pos" style="--c:var(--primary)">${k + 1}</span><span class="staptekst">${linkify(esc(t))}</span></div>`)).join('')}</div>` : ''}`;
+    ${naarStappen(r.uitleg).length ? `<h3 class="cat"><span>Bereiding</span></h3><div class="items">${naarStappen(r.uitleg).map((t, k) => veeg('rs:' + k, 'Stap ' + (k + 1), `<div class="check tekst"><span class="pos" style="--c:var(--primary)">${k + 1}</span><span class="rij-tekst">${linkify(esc(t))}</span></div>`)).join('')}</div>` : ''}`;
 }
 function tekenRecepten() {
   const alle = D().recepten;
@@ -1590,7 +1118,7 @@ function tekenRecepten() {
   D().mealplan.filter(m => m.id >= vandaag && (m.recepten || []).length).sort((a, b) => a.id < b.id ? -1 : 1)
     .forEach(m => { const d = vanIso(m.id); m.recepten.forEach(id => opDagen.set(id, [...(opDagen.get(id) || []), d])); });
   const gepland = new Set(opDagen.keys());
-  const dagChips = r => (opDagen.get(r.id) || []).map(d => `<span class="chip dag-chip" aria-label="${DAGEN[d.getDay()]} ${kort(d)}">${DAGEN[d.getDay()].slice(0, 2)} ${d.getDate()}</span>`).join('');
+  const dagChips = r => (opDagen.get(r.id) || []).map(d => `<span class="chip vol" aria-label="${DAGEN[d.getDay()]} ${kort(d)}">${DAGEN[d.getDay()].slice(0, 2)} ${d.getDate()}</span>`).join('');
   const rs = [...alle].sort(opNaam).filter(r => (!S.receptWeek || gepland.has(r.id)) && (!q || r.naam.toLowerCase().includes(q) ||
     (r.ingredienten || []).some(i => { const p = prod(i.product); return p && p.naam.toLowerCase().includes(q); })));
   $('#recepten').innerHTML = !alle.length
@@ -1598,7 +1126,7 @@ function tekenRecepten() {
     : !rs.length ? (S.receptWeek && !q ? '<div class="empty">Vanaf vandaag staat nog niets gepland.</div>' : `<div class="empty">Geen recept gevonden met “${esc(S.zoekR.trim())}”${S.receptWeek ? ' in de planning' : ''}.</div>`)
     : perReceptCat(rs).map(g => `<h3 class="cat"><span>${esc(g.naam)}</span></h3><div class="items">${g.rs.map(r => veegRij('r:' + r.id,
           `<button type="button" class="check metchip" data-act="recept-pagina" data-id="${esc(r.id)}">${receptLead(r)}
-            <span class="naam-met-chips"><span class="pname">${esc(r.naam)}</span>${dagChips(r)}</span><span class="chevr"></span></button>`,
+            <span class="chips"><span class="pname">${esc(r.naam)}</span>${dagChips(r)}</span><span class="chevr"></span></button>`,
           [{ act: 'recept-weg', id: r.id, label: 'Verwijder', icon: PRUL_ICON, weg: true, aria: r.naam + ' verwijderen' }])).join('')}</div>`).join('');
 }
 /* ---------- Slepen: volgorde van rijen aanpassen ---------- */
@@ -1769,7 +1297,7 @@ function skeletInst() {
   $('#terug').hidden = false;
   $('#title').textContent = INST[pagina].titel;
   // Zelfde opbouw als Recepten: zoekbalk met Nieuw ernaast onder de titel, daaronder de lijst
-  const zoekNieuw = (id, waarde, plek, act) => `<div class="add"><input type="search" class="field kopzoek" id="${id}" placeholder="${plek}" value="${esc(waarde)}" autocomplete="off" aria-label="${plek}"><button type="button" class="btn" data-act="${act}">Nieuw</button></div>`;
+  const zoekNieuw = (id, waarde, plek, act) => `<div class="add"><input type="search" class="field" id="${id}" placeholder="${plek}" value="${esc(waarde)}" autocomplete="off" aria-label="${plek}"><button type="button" class="btn" data-act="${act}">Nieuw</button></div>`;
   if (pagina === 'winkels') {
     $('#headerextra').innerHTML = zoekNieuw('zoek-i', S.zoekI, 'Zoek een winkel', 'nieuw-venster');
     return '<div id="w-lijst"></div>';
@@ -1812,7 +1340,7 @@ function tekenInst() {
     $('#inst').innerHTML = `<div class="group">${['winkels', 'cats', 'producten', 'rcats'].map(id =>
       `<button type="button" class="nav-row" data-act="inst-ga" data-sub="${id}"><span class="ico" style="--c:var(--primary)">${ICO[id]}</span>
         <span class="lbltxt">${INST[id].titel}</span><span></span><span class="chev2"></span></button>`).join('')}</div>
-      ${D().gebruiker ? `<p class="foot">Ingelogd als ${esc(D().gebruiker)}. Alle gegevens staan in jullie Google Sheet.</p>` : ''}`;
+      ${D().gebruiker ? `<p class="note">Ingelogd als ${esc(D().gebruiker)}. Alle gegevens staan in jullie Google Sheet.</p>` : ''}`;
     return;
   }
   sub('');
@@ -1849,10 +1377,10 @@ function openWinkel(id) {
   const w = winkel(id); if (!w) return;
   openSheet(`<h4>Winkel wijzigen</h4><form id="winkel-wijzig">
     <label class="lbl"><span>Naam</span><input class="field" name="naam" value="${esc(w.naam)}" autocomplete="off" enterkeyhint="done" required></label>
-    <div class="lbl"><span>Kleur</span><div class="snelkeuze kleurkeuze" role="radiogroup" aria-label="Kleur">${WINKELKLEUREN.map(k => `<button type="button" class="${w.kleur === k ? 'gekozen' : ''}" data-kleur="${k}" role="radio" aria-checked="${w.kleur === k}" aria-label="Kleur ${k.split('-')[1]}"><span class="lead vol" style="--c:var(--${k})"></span></button>`).join('')}</div></div>
+    <div class="lbl"><span>Kleur</span><div class="keuzepil kleuren in-venster kleurkeuze" role="radiogroup" aria-label="Kleur">${WINKELKLEUREN.map(k => `<button type="button" class="${w.kleur === k ? 'gekozen' : ''}" data-kleur="${k}" role="radio" aria-checked="${w.kleur === k}" aria-label="Kleur ${k.split('-')[1]}"><span class="lead vol" style="--c:var(--${k})"></span></button>`).join('')}</div></div>
     <h3 class="cat"><span>Looproute</span></h3>
-    <ol class="order" data-sorteer="route">${volgorde(w.id).map((c, k) => `<li data-sid="${esc(c)}" style="--c:${kleurVan(w)}"><span class="pos">${k + 1}</span><span>${esc(catNaam(c))}</span>
-      <span class="greep" aria-label="${esc(catNaam(c))} verslepen">${GREEP_ICON}</span></li>`).join('')}</ol>
+    <ol class="items" data-sorteer="route">${volgorde(w.id).map((c, k) => `<li class="item" data-sid="${esc(c)}" style="--c:${kleurVan(w)}"><div class="check greeprij"><div class="greeprij-hoofd"><span class="pos">${k + 1}</span><span class="pname">${esc(catNaam(c))}</span></div>
+      <span class="greep" aria-label="${esc(catNaam(c))} verslepen">${GREEP_ICON}</span></div></li>`).join('')}</ol>
     <div class="acts"><button class="btn wide">Opslaan</button></div></form>`);
   $('#winkel-wijzig .kleurkeuze').onclick = e => {
     const b = e.target.closest('[data-kleur]'); if (!b) return;
@@ -1915,7 +1443,7 @@ function openSheet(html) {
   const inh = $('#sheet-inhoud');
   inh.onclick = null; inh.onchange = null;
   inh.innerHTML = html;
-  $('.sheet').classList.remove('zoeken');
+  $('.sheet').classList.remove('vast');
   $('#sheet-wrap').hidden = false;
   document.body.style.overflow = 'hidden';
   const s = $('.sheet'); s.scrollTop = 0; s.focus();
@@ -2183,22 +1711,34 @@ document.addEventListener('click', e => {
   f(b, b.dataset.id);
 });
 
-/* ================= Menu rechtsboven =================
-   Staat standaard dicht. Een tik op de pil opent hem zonder van tab te wisselen.
-   Hij gaat weer dicht na het kiezen van een tab, na 3 seconden niets doen, bij scrollen,
-   of bij een tik op de puntjesplek. */
-const menu = $('.tabs');
-let menuTimer;
-const menuIsOpen = () => !menu.classList.contains('ingeklapt');
-function menuDicht() { clearTimeout(menuTimer); menu.classList.add('ingeklapt'); }
-function menuOpen(ms = 3000) { menu.classList.remove('ingeklapt'); clearTimeout(menuTimer); menuTimer = setTimeout(menuDicht, ms); }
-menu.addEventListener('click', e => {
-  if (menuIsOpen() && e.target.closest('button')) { setTimeout(menuDicht, 250); return; } // tab gekozen: na het wisselen dicht
-  e.preventDefault(); e.stopPropagation();                                                 // dicht: alleen openen; open: tik naast de tabs sluit
-  if (menuIsOpen()) menuDicht(); else menuOpen();
-}, true);
-menu.addEventListener('pointermove', () => { if (menuIsOpen()) menuOpen(); }, { passive: true });
-$('#scroller').addEventListener('scroll', () => { if (menuIsOpen()) menuDicht(); }, { passive: true });
+/* ================= Titel-schakelaar (Kage Syztem K2) =================
+   Op het hoofdniveau is de titel de schakelaar: een tik opent het schermmenu eronder.
+   Op een subpagina (terugknop, recept, kiesmodus) staat er een gewone titel.
+   Het menu sluit na kiezen, bij een tik ernaast, bij scrollen en met Escape. */
+const schermmenu = $('#schermmenu');
+function sluitSchermmenu() {
+  if (schermmenu.hidden) return;
+  schermmenu.hidden = true;
+  $('#schakelaar').setAttribute('aria-expanded', 'false');
+}
+function kopModus() {
+  const sub = !$('#terug').hidden || !!S.kies || $('#title').classList.contains('titel-met-lead');
+  if ($('#schakelaar').hidden !== sub) $('#schakelaar').hidden = sub;
+  if ($('#title').hidden !== !sub) $('#title').hidden = !sub;
+  const t = $('#title').textContent;
+  if (!sub && $('#schakel-titel').textContent !== t) $('#schakel-titel').textContent = t;
+  if (sub) sluitSchermmenu();
+}
+new MutationObserver(kopModus).observe($('header.top'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+$('#schakelaar').addEventListener('click', e => {
+  e.stopPropagation();
+  const open = schermmenu.hidden;
+  schermmenu.hidden = !open;
+  $('#schakelaar').setAttribute('aria-expanded', String(open));
+});
+schermmenu.addEventListener('click', () => setTimeout(sluitSchermmenu, 0));
+document.addEventListener('click', e => { if (!e.target.closest('#schermmenu, #schakelaar')) sluitSchermmenu(); });
+$('#scroller').addEventListener('scroll', sluitSchermmenu, { passive: true });
 
 /* Formulieren zelf afhandelen: Enter of de verzendknop stuurt een eigen submit-event,
    zodat het ook werkt waar echte formulierverzending geblokkeerd is. */
@@ -2282,7 +1822,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  if (!$('#sheet-wrap').hidden) sluitSheet();
+  if (!schermmenu.hidden) sluitSchermmenu();
+  else if (!$('#sheet-wrap').hidden) sluitSheet();
   else if (S.kies && $('#bevestig').hidden) stopKiezen();
 });
 
