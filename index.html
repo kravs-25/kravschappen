@@ -885,7 +885,7 @@ function itemRij(p) {
       <button type="button" class="swipe-wk" style="--c:var(--ontkoppel)" data-act="lijst-weg" data-id="${esc(p.id)}" data-vol aria-label="${esc(p.naam)} van de lijst halen">${ONTKOPPEL_ICON}</button>
     </div>${rij}</div>`;
 }
-function voegToeAanLijst() {
+function voegToeAanLijst(nieuw) {
   const inp = $('#add-zoek');
   const naam = inp.value.trim();
   if (!naam) return;
@@ -893,7 +893,8 @@ function voegToeAanLijst() {
   sluitAc();
   if (S.zoekFocus) inp.focus();
   // Enter na een paar letters kiest het eerste product dat ermee begint; voor een nieuw product tik je op de onderste regel
-  const p = prodOpNaam(naam) || D().producten.filter(x => x.naam.toLowerCase().startsWith(naam.toLowerCase())).sort(opNaam)[0];
+  // Tik je op de regel 'nieuw product', dan komt er echt een nieuw product, ook als een bestaand product met dezelfde letters begint
+  const p = prodOpNaam(naam) || (nieuw ? null : D().producten.filter(x => x.naam.toLowerCase().startsWith(naam.toLowerCase())).sort(opNaam)[0]);
   if (p) {
     const al = nodig(p);
     bewaar('producten', [{ id: p.id, opLijst: true, afgevinkt: false,
@@ -1541,7 +1542,7 @@ const ACTIES = {
   'ac-kies': b => {
     // Tikken op een naam zet het product meteen op de lijst (of maakt het nieuwe product aan)
     $('#add-zoek').value = b.dataset.nieuw ? cap(b.dataset.naam) : b.dataset.naam;
-    voegToeAanLijst();
+    voegToeAanLijst(!!b.dataset.nieuw);
   },
   vink: (b, id) => {
     const p = prod(id); if (!p) return;
